@@ -2,6 +2,7 @@ package dev.anvilcraft.deerplus.recipe;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.anvilcraft.deerplus.init.AddonRecipeTypes;
 import dev.anvilcraft.deerplus.init.ModRecipeSerializers;
 import dev.anvilcraft.deerplus.recipe.data.RingComponentUpgradeData;
 import dev.anvilcraft.lib.v2.recipe.util.InWorldRecipeContext;
@@ -12,7 +13,6 @@ import dev.dubhe.anvilcraft.api.recipe.CauldronProcessing;
 import dev.dubhe.anvilcraft.block.BurningHeaterBlock;
 import dev.dubhe.anvilcraft.block.HeaterBlock;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
-import dev.dubhe.anvilcraft.init.recipe.ModRecipeTypes;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.AbstractProcessRecipe;
 import dev.dubhe.anvilcraft.recipe.anvil.wrap.SuperHeatingRecipe;
 import dev.dubhe.anvilcraft.recipe.component.HasCauldronSimple;
@@ -39,6 +39,10 @@ import java.util.List;
  *
  * <p>产物由 {@link AutumniumAffixMergeOutcome} 以计划产物形式输出：
  * 炼药锅/普通容器走标准世界中配方提交，鱼缸则把位于鱼缸方块内的产物写入其输出槽。</p>
+ *
+ * <p>本配方需要合并词条，因此使用 {@link AddonRecipeTypes} 中的独立配方类型；不能再归入 AnvilCraft 的
+ * {@code SUPER_HEATING_TYPE}，否则按 {@code SuperHeatingRecipe} 读取该类型的其他模组会抛
+ * {@code ClassCastException}，或在加工时绕过本配方的 outcome。</p>
  */
 public class AutumniumHeatingRecipe extends AbstractProcessRecipe<AutumniumHeatingRecipe> {
     private static final Vec3 INPUT_OFFSET = new Vec3(0.0, -0.375, 0.0);
@@ -124,9 +128,8 @@ public class AutumniumHeatingRecipe extends AbstractProcessRecipe<AutumniumHeati
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public RecipeType<AutumniumHeatingRecipe> getType() {
-        return (RecipeType<AutumniumHeatingRecipe>) (RecipeType<?>) ModRecipeTypes.SUPER_HEATING_TYPE.get();
+        return AddonRecipeTypes.AUTUMNIUM_HEATING_TYPE.get();
     }
 
     public static class Serializer implements RecipeSerializer<AutumniumHeatingRecipe> {

@@ -5,4 +5,7 @@ dependencies {
     // AnvilCraft
     implementation(libs.anvilcraft) { transitive = false }
     interfaceInjectionData(libs.anvilcraft) { transitive = false }
+
+    // Optional JEI client integration
+    compileOnly(libs.jeiNeoForge)
 }

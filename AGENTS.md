@@ -2,7 +2,7 @@
 
 ## Project Context
 
-- Minecraft 1.21.1, NeoForge 21.1.238, AnvilCraft 1.6.0 (official release), AnvilLib 2.0.1+snapshot.703.
+- Minecraft 1.21.1, NeoForge 21.1.268 (minimum 21.1.265), AnvilCraft 1.6.0 (official release), AnvilLib 2.0.1+snapshot.703.
 - Mod id and resource namespace: `anvilcraft_deerplus`.
 - Java package: `dev.anvilcraft.deerplus`.
 - Style reference: <https://github.com/TBPig/AnvilCraft-PigsPlus>.

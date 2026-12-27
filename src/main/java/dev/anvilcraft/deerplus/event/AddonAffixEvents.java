@@ -5,11 +5,10 @@ import dev.anvilcraft.deerplus.item.AutumniumIonocraftItem;
 import dev.anvilcraft.deerplus.item.RingedAutumniumBroadswordItem;
 import dev.anvilcraft.deerplus.item.property.component.AffixHelper;
 import dev.anvilcraft.deerplus.item.property.component.BladeAffixes;
-import dev.anvilcraft.deerplus.network.AutumniumSwingPacket;
 import dev.anvilcraft.deerplus.util.NineRingBladeMergeHelper;
+import dev.dubhe.anvilcraft.init.enchantment.ModEnchantments;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
@@ -18,32 +17,19 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.Skeleton;
-import net.minecraft.world.entity.monster.WitherSkeleton;
-import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.GrindstoneEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.enchanting.EnchantedEntityLootEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AnvilRepairEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
-import net.neoforged.neoforge.event.entity.player.SweepAttackEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
-
-import java.util.List;
 
 /**
  * 词条效果与附魔台/铁砧/砂轮交互事件监听器。
@@ -52,8 +38,8 @@ import java.util.List;
  *     <li>偏安：无法附魔、祛魔或在铁砧/砂轮中操作；</li>
  *     <li>逐鹿：附魔台与铁砧免经验、铁砧不增加 REPAIR_COST、提升稀有掉落；</li>
  *     <li>破竹：攻击伤害加成；</li>
- *     <li>枭首/豪夺：击杀掉落效应；</li>
- *     <li>真实横扫：命中/挥空均触发。</li>
+ *     <li>枭首/豪夺：提供等效的 Beheading/Looting 附魔等级；</li>
+ *     <li>真实横扫：满蓄力命中/挥空均触发。</li>
  * </ul>
  */
 @EventBusSubscriber(modid = AnvilCraftDeerPlus.MOD_ID)
@@ -71,6 +57,10 @@ public class AddonAffixEvents {
 
     /**
      * 逐鹿：附魔台附魔和铁砧取物不扣除经验等级。
+     *
+     * <p>附魔台的等级门槛由 {@code EnchantmentMenuMixin} 放行，普通铁砧的费用由
+     * {@code AnvilMenuMixin} 归零；这里只兜底真正发生的扣费，尤其是重写
+     * {@code createResult} 并直接扣等级的自定义铁砧。</p>
      */
     @SubscribeEvent
     public static void onPlayerXpLevelChange(PlayerXpEvent.LevelChange event) {
@@ -90,6 +80,9 @@ public class AddonAffixEvents {
     /**
      * 逐鹿：部分自定义铁砧（如 TofusThinking 的豆腐铁砧）直接按经验点扣费，而不是修改等级。
      * 在这些铁砧界面中取消负向经验点变化，保证逐鹿的免经验效果同样生效。
+     *
+     * <p>{@code AnvilMenuMixin} 的 cost 归零覆盖不到重写 {@code createResult} 的菜单，
+     * 因此这条经验点兜底不能由该 mixin 替代。</p>
      */
     @SubscribeEvent
     public static void onPlayerXpChange(PlayerXpEvent.XpChange event) {
@@ -182,42 +175,6 @@ public class AddonAffixEvents {
     }
 
     /**
-     * 秋枫大环刀禁用原版横扫（伤害与特效），由 {@code TrueSweepHelper} 统一执行真实横扫。
-     */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onSweepAttack(SweepAttackEvent event) {
-        if (event.getEntity().getMainHandItem().getItem() instanceof RingedAutumniumBroadswordItem) {
-            event.setSweeping(false);
-        }
-    }
-
-    /**
-     * 真实横扫（挥空）：玩家左键点击空气（空点）且主手为大环刀时，通知服务端直接执行横扫。
-     */
-    @SubscribeEvent
-    public static void onAttackAir(PlayerInteractEvent.LeftClickEmpty event) {
-        Player player = event.getEntity();
-        if (player.level().isClientSide
-            && player.getMainHandItem().getItem() instanceof RingedAutumniumBroadswordItem) {
-            PacketDistributor.sendToServer(new AutumniumSwingPacket());
-        }
-    }
-
-    /**
-     * 真实横扫（点方块优先）：大环刀左键点击方块时也触发横扫（挥空），
-     * 同时**保留挖掘能力**——不取消挖掘，长按仍可挖掉方块（剑速慢）。
-     */
-    @SubscribeEvent
-    public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
-        Player player = event.getEntity();
-        if (player.level().isClientSide
-            && player.getMainHandItem().getItem() instanceof RingedAutumniumBroadswordItem) {
-            PacketDistributor.sendToServer(new AutumniumSwingPacket());
-            player.swing(InteractionHand.MAIN_HAND);
-        }
-    }
-
-    /**
      * 破竹：主手武器持有破竹词条时，为玩家造成的伤害附加锋利等值的加伤。
      */
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -253,99 +210,25 @@ public class AddonAffixEvents {
     }
 
     /**
-     * 给掉落物增加 {@code extra} 个。当前掉落并入上限后，超出的部分拆成新的掉落物，
-     * 避免物品数量超过堆叠上限。
+     * 枭首/豪夺：把词条等级作为有效的 Beheading/Looting 等级参与实体的战利品计算，
+     * 让 AnvilCraft 的头颅掉落表和原版 Looting 逻辑自行决定收益。
      */
-    private static void growDrop(ItemEntity drop, java.util.Collection<ItemEntity> drops, int extra) {
-        if (extra <= 0) return;
-        ItemStack stack = drop.getItem();
-        int max = stack.getMaxStackSize();
-        int canAdd = Math.min(extra, max - stack.getCount());
-        if (canAdd > 0) stack.grow(canAdd);
-        extra -= canAdd;
-        while (extra > 0) {
-            int amount = Math.min(extra, max);
-            drops.add(new ItemEntity(
-                drop.level(), drop.getX(), drop.getY(), drop.getZ(), stack.copyWithCount(amount)
-            ));
-            extra -= amount;
-        }
-    }
-
-    /**
-     * 枭首 + 豪夺：主手武器持有对应词条时，击杀生物掉落头颅并增加掉落数量。
-     */
-    @SubscribeEvent(priority = EventPriority.HIGH)
-    public static void onLivingDrops(LivingDropsEvent event) {
-        DamageSource source = event.getSource();
-        if (!(source.getDirectEntity() instanceof Player player)) return;
-        ItemStack weapon = player.getMainHandItem();
+    @SubscribeEvent
+    public static void onEnchantedEntityLoot(EnchantedEntityLootEvent event) {
+        if (!(event.getAttacker() instanceof LivingEntity attacker)) return;
+        ItemStack weapon = attacker.getMainHandItem();
         if (weapon.isEmpty()) return;
         BladeAffixes affixes = AffixHelper.getBladeAffixes(weapon);
-        if (affixes.isEmpty()) return;
-
-        applyDispossessor(event, affixes.dispossessor());
-        applyDecapitator(event, affixes.decapitator());
-    }
-
-    /** 豪夺：每个掉落物按概率额外掉落 1 ~ 等级 个。 */
-    private static void applyDispossessor(LivingDropsEvent event, int level) {
-        if (level <= 0) return;
-        double chance = Math.min(0.5 + 0.01 * level, 1.0);
-        for (ItemEntity drop : List.copyOf(event.getDrops())) {
-            ItemStack stack = drop.getItem();
-            if (stack.isEmpty()) continue;
-            int extra = 0;
-            if (event.getEntity().getRandom().nextFloat() < chance) {
-                extra = 1 + event.getEntity().getRandom().nextInt(level);
-            }
-            if (extra > 0) growDrop(drop, event.getDrops(), extra);
-        }
-    }
-
-    /** 枭首：击杀对应生物时按概率掉落头颅。 */
-    private static void applyDecapitator(LivingDropsEvent event, int level) {
-        if (level <= 0) return;
-        LivingEntity entity = event.getEntity();
-        ItemStack head = getHead(entity);
-        if (head.isEmpty()) return;
-
-        float chance;
-        if (entity instanceof EnderDragon || entity instanceof Player) {
-            chance = 1.0f;
-        } else if (entity instanceof WitherSkeleton) {
-            chance = 0.07f + 0.02f * level;
-        } else if (entity instanceof Piglin) {
-            chance = 0.01f + 0.01f * level;
-        } else if (entity instanceof Zombie || entity instanceof Skeleton || entity instanceof Creeper) {
-            chance = 0.01f + 0.01f * level;
+        int bonus;
+        if (event.getEnchantment().is(Enchantments.LOOTING)) {
+            bonus = affixes.dispossessor();
+        } else if (event.getEnchantment().is(ModEnchantments.BEHEADING_KEY)) {
+            bonus = affixes.decapitator();
         } else {
             return;
         }
-
-        if (event.getEntity().getRandom().nextFloat() < chance) {
-            event.getDrops().add(new ItemEntity(
-                entity.level(), entity.getX(), entity.getY(), entity.getZ(), head
-            ));
-        }
+        if (bonus <= 0) return;
+        event.setEnchantmentLevel(event.getEnchantmentLevel() + bonus);
     }
 
-    /** 根据生物类型获取对应的头颅 */
-    private static ItemStack getHead(LivingEntity entity) {
-        return switch (entity) {
-            case WitherSkeleton ignored -> new ItemStack(Items.WITHER_SKELETON_SKULL);
-            case Zombie ignored -> new ItemStack(Items.ZOMBIE_HEAD);
-            case Skeleton ignored -> new ItemStack(Items.SKELETON_SKULL);
-            case Creeper ignored -> new ItemStack(Items.CREEPER_HEAD);
-            case Piglin ignored -> new ItemStack(Items.PIGLIN_HEAD);
-            case EnderDragon ignored -> new ItemStack(Items.DRAGON_HEAD);
-            case Player player -> {
-                // 带被击杀玩家资料的头（皮肤/名字），而非默认 Steve 头
-                ItemStack head = new ItemStack(Items.PLAYER_HEAD);
-                head.set(DataComponents.PROFILE, new ResolvableProfile(player.getGameProfile()));
-                yield head;
-            }
-            default -> ItemStack.EMPTY;
-        };
-    }
 }

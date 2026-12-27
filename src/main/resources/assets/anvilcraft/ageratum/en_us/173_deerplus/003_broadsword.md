@@ -37,8 +37,9 @@ The **nugget** consumed during upgrades determines the affix gained:
 
 ## True Sweep
 
-- Attacks trigger a wide-area sweep whether they **hit or miss**, dealing damage equal to the direct hit
-- Sweep damage scales with the **Sweeping Edge** enchantment: `direct damage × √(level + 1)`
+- At **full charge** (≥ 0.9), attacks trigger a wide-area sweep whether they **hit or miss**; undercharged hits still deal normal direct damage
+- Fully charged hits no longer apply a separate direct-hit instance: both the struck target and surrounding targets take sweep damage
+- Sweep damage is first computed per target from that target's direct-hit damage (charge scaling, enchantments such as Sharpness, weapon bonus and critical hit), then multiplied by `√(Sweeping Edge level + 1)` and rounded down; without Sweeping Edge it equals that target's direct-hit damage
 
 ## Undead Slayer
 

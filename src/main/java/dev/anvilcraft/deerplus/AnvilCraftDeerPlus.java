@@ -7,6 +7,7 @@ import dev.anvilcraft.deerplus.init.AddonComponents;
 import dev.anvilcraft.deerplus.init.AddonItemGroups;
 import dev.anvilcraft.deerplus.init.AddonItems;
 import dev.anvilcraft.deerplus.init.AddonOutcomeTypes;
+import dev.anvilcraft.deerplus.init.AddonRecipeTypes;
 import dev.anvilcraft.deerplus.init.ModCustomDataComponents;
 import dev.anvilcraft.deerplus.init.ModRecipeSerializers;
 import dev.anvilcraft.lib.v2.config.ConfigManager;
@@ -30,6 +31,7 @@ public class AnvilCraftDeerPlus {
         AddonItemGroups.register(modEventBus);
         AddonComponents.register(modEventBus);
         ModCustomDataComponents.register(modEventBus);
+        AddonRecipeTypes.register(modEventBus);
         ModRecipeSerializers.register(modEventBus);
         AddonOutcomeTypes.register(modEventBus);
         modEventBus.addListener(this::registerPayloadHandlers);

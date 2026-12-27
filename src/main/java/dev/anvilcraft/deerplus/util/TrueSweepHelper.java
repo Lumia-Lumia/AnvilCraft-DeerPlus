@@ -7,16 +7,20 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 
 /**
  * 秋枫大环刀真实横扫的共享工具。
@@ -27,37 +31,35 @@ public final class TrueSweepHelper {
 
     /**
      * 攻击挥空（左键空气/方块）时，在玩家面前触发一次真实横扫。
+     * 攻击蓄力由客户端在按键时判定并随包携带；服务端用该值校验满蓄力并计算横扫伤害。
      */
-    public static void sweepOnMiss(Player player) {
+    public static void sweepOnMiss(Player player, float attackStrengthScale) {
         if (player.level().isClientSide) return;
         if (!(player.getMainHandItem().getItem() instanceof RingedAutumniumBroadswordItem)) return;
-        if (player.getAttackStrengthScale(0.5F) < 0.9F) return;
+        if (!Float.isFinite(attackStrengthScale) || attackStrengthScale < 0.9F) return;
 
         DamageSource source = player.damageSources().playerAttack(player);
-        float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
         Vec3 look = player.getLookAngle();
         Vec3 center = player.getEyePosition().add(look.x * 1.5, look.y * 1.5, look.z * 1.5);
-        sweepAround(player, new AABB(center, center).inflate(2.5, 1.0, 2.5), source, damage, null);
+        sweepAround(player, new AABB(center, center).inflate(2.5, 1.0, 2.5), source, attackStrengthScale, null);
     }
 
     /**
-     * 对玩家周围实体造成横扫伤害。真实横扫伤害 = 直击伤害 × √(横扫之刃等级 + 1)，向下取整；
-     * 无横扫之刃时保持直击伤害不变。
+     * 对区域内的实体逐一计算该目标的横扫伤害并结算：
+     * 先按该目标复算直击效果（蓄力缩放、目标专属附魔、武器加伤、暴击），
+     * 再乘以 √(横扫之刃等级 + 1) 并向下取整；无横扫之刃时即为直击伤害。
      */
-    public static void sweepAround(Player self, AABB area, DamageSource source, float damage, Entity exclude) {
-        Holder<Enchantment> sweepingEdge = self.level().registryAccess()
-            .registryOrThrow(Registries.ENCHANTMENT)
-            .getHolderOrThrow(Enchantments.SWEEPING_EDGE);
-        int sweepLevel = self.getMainHandItem().getEnchantmentLevel(sweepingEdge);
-        if (sweepLevel > 0) {
-            damage = (float) Math.floor(damage * Math.sqrt(sweepLevel + 1));
-        }
+    public static void sweepAround(
+        Player self, AABB area, DamageSource source, float attackStrengthScale, Entity exclude
+    ) {
+        int sweepLevel = getSweepingEdgeLevel(self);
         for (LivingEntity living : self.level().getEntitiesOfClass(LivingEntity.class, area)) {
             if (living != self
                 && living != exclude
                 && !self.isAlliedTo(living)
-                && (!(living instanceof ArmorStand) || !((ArmorStand) living).isMarker())
+                && (!(living instanceof ArmorStand armorStand) || !armorStand.isMarker())
             ) {
+                float damage = getSweepDamage(self, living, source, attackStrengthScale, sweepLevel);
                 living.knockback(
                     0.4F,
                     Mth.sin(self.getYRot() * (float) (Math.PI / 180.0)),
@@ -73,5 +75,67 @@ public final class TrueSweepHelper {
             null, self.getX(), self.getY(), self.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, self.getSoundSource(), 1.0F, 1.0F
         );
         self.sweepAttack();
+    }
+
+    /**
+     * 给命中链路中已算好的直击目标伤害套用横扫之刃倍率。
+     */
+    public static float applySweepingEdge(Player self, float directDamage) {
+        return applySweepingEdge(directDamage, getSweepingEdgeLevel(self));
+    }
+
+    private static int getSweepingEdgeLevel(Player self) {
+        Holder<Enchantment> sweepingEdge = self.level().registryAccess()
+            .registryOrThrow(Registries.ENCHANTMENT)
+            .getHolderOrThrow(Enchantments.SWEEPING_EDGE);
+        return self.getMainHandItem().getEnchantmentLevel(sweepingEdge);
+    }
+
+    private static float applySweepingEdge(float directDamage, int sweepLevel) {
+        if (sweepLevel > 0) {
+            return (float) Math.floor(directDamage * Math.sqrt(sweepLevel + 1));
+        }
+        return directDamage;
+    }
+
+    private static float getSweepDamage(
+        Player self, LivingEntity target, DamageSource source, float attackStrengthScale, int sweepLevel
+    ) {
+        float directDamage = getDirectDamage(self, target, source, attackStrengthScale);
+        return applySweepingEdge(directDamage, sweepLevel);
+    }
+
+    /**
+     * 复算「该目标作为直击目标」时的直击伤害，口径对齐 {@code Player.attack}：
+     * 目标专属附魔加伤按蓄力缩放，再叠加武器加伤与暴击。
+     */
+    private static float getDirectDamage(
+        Player self, LivingEntity target, DamageSource source, float attackStrengthScale
+    ) {
+        ItemStack weapon = self.getMainHandItem();
+        float baseDamage = (float) self.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        float enchantDamage = 0.0F;
+        if (self.level() instanceof ServerLevel serverLevel) {
+            enchantDamage = EnchantmentHelper.modifyDamage(serverLevel, weapon, target, source, baseDamage) - baseDamage;
+        }
+        float charge = Mth.clamp(attackStrengthScale, 0.0F, 1.0F);
+        float damage = baseDamage * (0.2F + charge * charge * 0.8F);
+        enchantDamage *= charge;
+        damage += weapon.getItem().getAttackDamageBonus(target, damage, source);
+        boolean critical = charge > 0.9F
+            && self.fallDistance > 0.0F
+            && !self.onGround()
+            && !self.onClimbable()
+            && !self.isInWater()
+            && !self.hasEffect(MobEffects.BLINDNESS)
+            && !self.isPassenger()
+            && !self.isSprinting();
+        CriticalHitEvent criticalEvent = CommonHooks.fireCriticalHit(
+            self, target, critical, critical ? 1.5F : 1.0F
+        );
+        if (criticalEvent.isCriticalHit()) {
+            damage *= criticalEvent.getDamageMultiplier();
+        }
+        return damage + enchantDamage;
     }
 }

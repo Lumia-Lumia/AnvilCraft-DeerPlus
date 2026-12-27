@@ -6,6 +6,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
 
 /**
  * 秋枫大环刀（三环/五环/七环/九环）。
@@ -25,6 +27,14 @@ public class RingedAutumniumBroadswordItem extends SwordItem {
     @Override
     public boolean isEnchantable(ItemStack stack) {
         return !AffixHelper.hasTranquil(stack) && super.isEnchantable(stack);
+    }
+
+    /**
+     * 大环刀的原版横扫由本模组的 {@code TrueSweepHelper} 接管，因此不声明 SWORD_SWEEP 能力。
+     */
+    @Override
+    public boolean canPerformAction(ItemStack stack, ItemAbility ability) {
+        return ability != ItemAbilities.SWORD_SWEEP && super.canPerformAction(stack, ability);
     }
 
     @Override
