@@ -15,7 +15,7 @@
 * **Autumnium Alloy**: A composite material crafted from copper ingots, terracotta and Autumnium components (birch leaves, cherry leaves, horn coral, etc.), the foundation of all Autumnium content
 * **Autumnium Tools**:
   * **Autumnium Resonator**: Hold right-click to charge up, then shatter blocks with resonance
-  * **Autumnium Ionocraft**: Grants creative flight when worn in the chestplate slot, consuming durability while flying
+  * **Autumnium Ionocraft Backpack**: Grants creative flight when worn in the chestplate slot, consuming durability while flying
   * **Ringed Autumnium Broadsword** (3/5/7/9-Ringed): Upgradable through forging, featuring True Sweep and bonus damage against undead
 * **Affix System**: Five affixes — Tranquil, Vying, Chopper, Decapitator, Dispossessor — granting unique abilities to tools
 

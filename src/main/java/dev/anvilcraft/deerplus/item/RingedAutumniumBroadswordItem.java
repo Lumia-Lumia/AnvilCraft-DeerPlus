@@ -1,7 +1,11 @@
 package dev.anvilcraft.deerplus.item;
 
+import dev.anvilcraft.deerplus.item.property.component.AffixHelper;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
+import net.minecraft.world.level.Level;
 
 /**
  * 秋枫大环刀（三环/五环/七环/九环）。
@@ -16,5 +20,19 @@ public class RingedAutumniumBroadswordItem extends SwordItem {
         super(tier, properties.attributes(
             SwordItem.createAttributes(tier, attackDamageModifier, attackSpeedModifier)
         ));
+    }
+
+    @Override
+    public boolean isEnchantable(ItemStack stack) {
+        return !AffixHelper.hasTranquil(stack) && super.isEnchantable(stack);
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+        super.inventoryTick(stack, level, entity, slotId, isSelected);
+        if (!level.isClientSide) {
+            // 偏安物品在背包中持续吸收外部来源的附魔，确保其始终失效
+            AffixHelper.absorbEnchantments(stack);
+        }
     }
 }

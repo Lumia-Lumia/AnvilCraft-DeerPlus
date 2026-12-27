@@ -22,8 +22,8 @@ import java.util.function.Predicate;
  *
  * <p>AnvilCraft 1.6 的处理台会把物品存入方块实体，输入谓词也会通过
  * {@link ICacheInput} 的消耗凭据记录实际消耗的物品。升级结果不能依赖世界中的
- * {@code ItemEntity}，而应在调用父类 {@code assemble} 之前从匹配栈中读取凭据，
- * 再交给 outcome 使用。</p>
+ * {@code ItemEntity}，而应在匹配成功或调用父类 {@code assemble} 之前从匹配栈中读取凭据，
+ * 再交给 outcome 使用。鱼缸批处理路线不会调用 {@code assemble}，因此匹配阶段也要捕获。</p>
  */
 public final class RingComponentUpgradeData {
     private static final Predicate<ItemStack> BLADE_PREDICATE =
@@ -62,7 +62,7 @@ public final class RingComponentUpgradeData {
 
     /**
      * 在匹配谓词仍保留消耗凭据时记录本次配方的实际消耗。
-     * 必须在调用父类 {@code assemble} 之前执行。
+     * 必须在消耗凭据被认领之前执行（匹配成功后或调用父类 {@code assemble} 前）。
      */
     public static void capture(InWorldRecipeContext context) {
         int iron = 0;

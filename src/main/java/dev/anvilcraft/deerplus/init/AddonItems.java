@@ -57,8 +57,8 @@ public class AddonItems {
 
     public static final ItemEntry<AutumniumIonocraftItem> AUTUMNIUM_GLIDER = REGISTRUM
         .item("autumnium_ionocraft", AutumniumIonocraftItem::new)
-        .lang("Autumnium Ionocraft")
-        // 临时外观：复用铁砧工艺飘升机背包，禁用自动生成的模型
+        .lang("Autumnium Ionocraft Backpack")
+        // 使用内嵌旧版飘升机背包模型，禁用自动生成的物品模型
         .model((ctx, prov) -> {})
         .recipe((ctx, prov) -> {
             // 羽毛，秋枫合金块，羽毛 / 羽毛，秋枫合金块，羽毛 / 铜压力板，皮革外套，铜压力板

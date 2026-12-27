@@ -155,7 +155,7 @@
 - 配方：秋枫合金/合金块/避雷针（3x3 网格）
 - 偏安词条；耐久 254、挖掘等级铁；只有共振器形态（不可 alt 切换为工具形态、可共振挖掘）；无法铁砧修复；工作台+合金块（无序）→满耐久
 
-**秋枫飘升机：**
+**秋枫飘升翼：**
 - 配方：幻翼膜/合金块/幻翼膜 ×2 + 锡压力板/皮革外套/锡压力板（后改为羽毛+铜压力板版）
 - 偏安词条；耐久 432、护甲+4；创造飞行（同飘升机背包）；飞行每秒-1 耐久（类似鞘翅）；耐久到 1 失效+损毁纹理；损耗在 1 停止（不会损坏消失）；无法铁砧修复；工作台+合金块修复
 
@@ -431,7 +431,7 @@
 - 用它替代挥空链路的发包 mixin：`AddonAffixEvents.onAttackAir`（主手大环刀 → `PacketDistributor.sendToServer(new AutumniumSwingPacket())`）
 - 删除：`MinecraftAttackMixin`（文件 + mixins.json 注册）、`LivingEntitySweepMixin.sendAttackSwing`、`TrueSweepHelper` 的 `CLIENT_ATTACKING`/`markClientAttacking`/`isClientAttacking`
 - 保留：`LivingEntitySweepMixin.trueSweepOnSwing`（服务端挥空横扫执行，`@Inject` 非崩溃点）、`PlayerMixin` 的命中链路
-- **边界**：命中链路 mixin（`trueSweepOnAttack` 命中横扫、`skipVanillaSweep` 禁用原版横扫）**无法用事件替代**——它们拦截原版 `Player.attack` 攻击流程**内部**的调用，事件（如 `LivingIncomingDamageEvent`）在伤害结算后才触发，不拦截会出现**双横扫**。所以 mixin 不能完全去掉，只能让挥空链路事件化。
+- **边界**：命中链路 mixin（`trueSweepOnAttack` 命中横扫、`skipVanillaSweep` 禁用原版横扫）**无法用事件替代**——它们拦截原版 `Player.attack` 攻击流程**内部**的调用，事件（如 `LivingIncomingDamageEvent`）在伤害结算后才触发，不拦截会出现**双横扫**。所以 mixin 不能完全去掉，只能让挥空链路事件化。（2026-12-27 追加：NeoForge 提供 `SweepAttackEvent`，原版横扫的伤害/特效已改为 `setSweeping(false)` 禁用；仅 `trueSweepOnAttack` 因需要 `Player.attack` 内的最终直击伤害而保留。）
 
 **编译**：`compileJava` 通过。**待办**：玩家环境（2166 + 修复后 deerplus）实测确认。
 
@@ -477,8 +477,8 @@ if (player.level().isClientSide && 主手 instanceof RingedAutumniumBroadswordIt
   - 飘升机护甲模型：`ModModelLayers.getIonocraftBackpackModel()` 已移除 → 在 `AnvilCraftDeerPlusClient` 通过 `RegisterClientExtensionsEvent` 注册扩展，`EquipmentModels.get(new ItemStack(ModItems.IONOCRAFT_BACKPACK.get()), original)` 复用背包模型；`broken` 物品属性改在客户端 setup 注册。移除物品类中的 `initializeClient`。
   - 特殊天体：改用 1.6.0 构造器（显式 `Optional<ColorRGBA>` 大气颜色、`canBeShattered=false`、显式 landing `Optional.empty()`）；生成 JSON 同步为 `atmosphere` + `can_be_shattered` 新格式。
   - 处理台机制：1.6.0 的冲压台/加工台把输入存入方块实体，输入谓词通过 `ICacheInput` 消耗凭据记录。冲压/高温熔炼配方改为在 `assemble` 前从匹配谓词读取 `getConsumedItems()` 捕获刀与金属粒（新 `RingComponentUpgradeData`），不再扫描世界 `ItemEntity`；单刀检查改走 `ItemCache` 计数。
-  - `AutumniumAffixMergeOutcome` 输出改为 `context.afterCommit` 延迟生成实体（避免回滚时提前刷出），仍保留 `IRecipeResultOffsetBlock` 偏移。
-  - 冲压产物偏移使用 1.6.0 `StampingRecipe` 默认值（`-1.0`，掉落在冲压台下方，与本体一致）；高温熔炼补齐 `CauldronProcessing.SUPER_HEATING`、`HeaterBlock.POWERED=false` 条件与 `SuperHeatingRecipe.ConsumeFuel`，并限制 `maxEfficiency=1`。
+  - `AutumniumAffixMergeOutcome` 最初改为 `context.afterCommit` 延迟生成实体；后续修复 #18/#19 时改为实现 `IPlannedItemOutcome`，走 AnvilLib 标准计划产物提交（仍保留 `IRecipeResultOffsetBlock` 兼容偏移）。
+  - 冲压产物偏移显式固定为 1.6.0 的 `(0,-1.0,0)`（掉落在冲压台下方，与本体一致）；高温熔炼补齐 `CauldronProcessing.SUPER_HEATING`、`HeaterBlock.POWERED=false` 条件与 `SuperHeatingRecipe.ConsumeFuel`，并限制 `maxEfficiency=1`。
   - 创造标签页改用 1.6.0 非弃用字段 `ANVILCRAFT_BUILDING_BLOCKS` / `ANVILCRAFT_ITEMS`。
   - 删除仓库中过时的 AnvilCraft 源码拷贝目录 `dev/`。
 - **格式规范（参考 PigsPlus）**：每个 Java 包补充 `package-info.java`（Nonnull 注解）；移除通配符 import；UTF-8 编译/资源编码；`jars.gradle` 内嵌许可/说明文件按 mod id 重命名；补充 `AGENTS.md`。
@@ -488,6 +488,30 @@ if (player.level().isClientSide && 主手 instanceof RingedAutumniumBroadswordIt
 - 当前环境访问 `maven.neoforged.net` 超时，无法执行 Gradle 构建与 `runData`；需在网络正常环境运行 `./gradlew build`（必要时 `--rerun-tasks`）并在游戏中验证冲压/高温熔炼/特殊天体/飘升机模型。
 - 2026-12-27：版本号按需求改为 `0.1.0`；在 Gradle 仍无法联网解析 NeoForge 依赖的情况下，用 final `javac` 编译结果 + 手工展开的 `neoforge.mods.toml` + 全部资源打包为 `anvilcraft_deerplus-neoforge-1.21.1-0.1.0.jar`，已复制到 `D:\MC\.minecraft\versions\AnC_Addon\mods`。
 - 2026-12-27：修复 GitHub issue #17：茂林星球生物资源中的无效物品 ID `minecraft:crimson_wart_block` 改为 `minecraft:nether_wart_block`，同步修改生成 JSON 并重新构建 0.1.0 jar 覆盖目标实例中的文件。
+- 2026-12-27：修复 GitHub issue #18 / #19：`AutumniumAffixMergeOutcome` 改为实现 `IPlannedItemOutcome`，产物走标准 `ItemCache` 计划/提交流程（1.6 冲压台底部输出不再被重新吸附，鱼缸批处理可把产物收进输出槽）；`RingComponentUpgradeData.capture` 提前到 `matches` 成功后执行以覆盖鱼缸路径（鱼缸批处理不调用 `assemble`）；冲压配方显式固定 1.6 的输出偏移 `(0,-1.0,0)` 并保留 `IRecipeResultOffsetBlock` 兼容处理。重新构建 0.1.0 jar 覆盖目标实例。
+- 2026-12-27：修复打开皇家铁砧崩溃（`AnvilMenuResultMixin` 注入失败）：1.6.0 把 `calculateFinalRepairCost` 的调用从 `createResult` 移到了私有 `calculateResult`，原 `@WrapOperation` 目标失效。删除 `AnvilMenuResultMixin`；逐鹿「不增加 REPAIR_COST」在四个特殊铁砧（余烬/浮霜/皇家/超脱）改为 `AddonAffixEvents.onAnvilRepair` 监听 NeoForge `AnvilRepairEvent`，在取走产物时还原为左侧输入的 REPAIR_COST。当时原版铁砧/便携铁砧仍由 `AnvilMenuMixin.vyingNoRepairCostIncrease` 处理；自动附魔台内部直接调用 `RoyalAnvilMenu.RESULT`，不触发 `AnvilRepairEvent`，该子路径不再覆盖。随后在 mixin 审计中改为所有铁砧统一由 `AnvilRepairEvent` 处理（见下条）。
+- 2026-12-27：全量 mixin 审计与性能整理：
+  - 移除 `ItemEnchantabilityMixin`：偏安拦截改由 `RingedAutumniumBroadswordItem` / `AutumniumResonatorItem` / `AutumniumIonocraftItem` 覆写 `isEnchantable`，附魔吸收改由这些物品的 `inventoryTick` 处理，删除每玩家 tick 的全背包 `InventoryUtil.getItems` 扫描。
+  - 移除 `ItemStackTooltipMixin`：被吸收附魔的 tooltip 改在 `AddonTooltipEventListener.finalizeTooltip`（`ItemTooltipEvent` LOWEST）中插入。
+  - 移除 `GrindstoneMenuMixin`：改为监听 `GrindstoneEvent.OnPlaceItem` 并取消。
+  - 移除 `LivingEntitySweepMixin`：挥空横扫由 `AutumniumSwingPacket.handleOnServer` 直接调用 `TrueSweepHelper.sweepOnMiss`，不再监听所有实体的 `swing`，删除 `ATTACKING`/`ATTACK_SWING_TICKS` 追踪。
+  - `PlayerMixin` 删除附魔免经验与攻击开始/结束标记；免经验改由 `PlayerXpEvent.LevelChange`（附魔台/铁砧且槽位 0 为逐鹿）处理。原版横扫的伤害与特效改由 `SweepAttackEvent.setSweeping(false)` 禁用，只保留命中真实横扫（需要读取 Player.attack 内的最终直击伤害）的 1 个 `@WrapOperation`。
+  - `AnvilMenuMixin` 删除九环刀合并、偏安拦截、免经验、REPAIR_COST 逻辑：合并抽到 `NineRingBladeMergeHelper` 并监听 `AnvilUpdateEvent`（仅使用原版 `createResult` 的普通/便携铁砧；任何重写 `createResult` 的自定义铁砧保留自身计算），偏安拦截监听 `AnvilUpdateEvent`（所有铁砧），REPAIR_COST 由 `onAnvilRepair` 处理；仅保留原版 `createResult` cost 归零、`mayPickup` 放行和 `getCost` 显示归零。
+  - `WheelLifecycleEventListenerMixin` 注入点从每 tick 的方法头移到真正打开轮盘前的 `onHoldKeyPressed` 调用，并修正双手选择逻辑。
+  - 飘升机飞行追踪从每 tick 写入的 `Map<UUID, Boolean>` 改为只存飞行玩家的 `Set<UUID>`。
+  - 剩余 mixin：`EnchantmentMenuMixin`、`EnchantmentScreenMixin`、`AnvilMenuMixin`、`PlayerMixin`、`LootItemRandomChanceWithEnchantedBonusConditionVyingMixin`、`WheelLifecycleEventListenerMixin`、`AutoEnchantingTableInputMixin`；均有事件/公开 API 缺口。
+  - 取舍：偏安的禁止附魔/附魔吸收改为物品类级别（仅 `RingedAutumniumBroadswordItem`、`AutumniumResonatorItem`、`AutumniumIonocraftItem`）；第三方物品被手动附加偏安组件时不再自动处理。自动附魔台内部直接调用 `AnvilMenuResult` 的路径也不经过这些铁砧事件。
+- 2026-12-27：上述 mixin 审计后重新编译（79 个 class）并打包 0.1.0 jar（SHA-256 `3D515C84995CD8F75EFF401DD68087D369675C72E3D97A546F2558565F7E609F`），覆盖 `AnC_Addon` 的 mods。未启动游戏实测。
+- 2026-12-27：用户替换秋枫飘升翼模型（`client/model/AutumniumIonocraftModel`，内嵌旧版 64×32 飘升机背包模型）后重新编译打包 0.1.0 jar（SHA-256 `52F883592C2662755C16D0B7FFF9F8C2B2FA14EF64AE81B5A9E92E599691B0C1`），覆盖 `AnC_Addon`。
+- 2026-12-27：自动附魔台输入槽禁止偏安物品：新增 `AutoEnchantingTableInputMixin`（目标为 1.6.0 内部匿名类 `AutoEnchantingTableBlockEntity$1#isItemValid`，slot 0 且带偏安组件时返回 false）。GUI 槽位（`SlotItemHandler.mayPlace`）与自动化输入（`automationHandler.insertItem` → 内部 `ItemStackHandler`）都会经过该检查；逐鹿不做适配。重新编译（80 个 class）并打包 0.1.0 jar（SHA-256 `0F80FF093771099D9B76902E906D7F1B2200F7250E4FF3AC6E052A85ECB55250`），覆盖 `AnC_Addon`。
+- 2026-12-27：兼容其他模组新增铁砧：`AddonAffixEvents` 不再硬编码四个 AnvilCraft 特殊铁砧类，改为检查菜单的 `createResult` 是否由 `AnvilMenu` 声明。使用原版计算的普通/便携铁砧仍可触发九环刀合并；任何重写了 `createResult` 的自定义铁砧（含其他模组新增铁砧）保留自身计算与取物规则。重新编译（80 个 class）并打包 0.1.0 jar（SHA-256 `05AADADBFD5585DC30A60A5332E087013B69B0A17413C0EEE197EB01F8C56194`），覆盖 `AnC_Addon`。
+- 2026-12-27：兼容性核查与适配（PigsPlus 2.18.0/2.17.1、AlloyExtension 1.0.7、ExtraPower 1.9.8、Plasticraft 26.8+snapshot.57、PigeonPlus 1.1.4、TofusThinking 1.1.5）：
+  - 无 mixin 目标冲突：PigsPlus 只给 `WheelLifecycleEventListener` 添加 `renderWheelItem` Accessor，与本模组在 `openResonatorWheel` 的注入不冲突；Plasticraft/TofusThinking 的 Player mixin 均不注入 `Player.attack`；六个附属均不注入本模组的 EnchantmentMenu/EnchantmentScreen、Loot 条件、AnvilMenu 或自动附魔台内部类。
+  - 铁砧：PigsPlus `PigAnvilMenu`、AlloyExtension/ExtraPower/PigeonPlus 的原版 `AnvilMenu` 走原版计算，保留九环刀合并；Plasticraft `HardenedResinAnvilMenu`、TofusThinking `TofuAnvilMenu` 重写 `createResult`，保留自身计算（不覆盖九环刀合并）。PigeonPlus `PigeonAnvilBlock` 走 `BetterAnvilBlock` 的默认 `AnvilMenu`。
+  - 新增 `PlayerXpEvent.XpChange` 监听：TofusThinking 的豆腐铁砧用 `giveExperiencePoints` 扣经验点而非等级，逐鹿免经验兼容；自动附魔台仍不适配逐鹿。
+  - `AffixHelper.absorbEnchantments` 在偏安下移除空的 `ENCHANTMENTS` 组件，使 `EnchantmentHelper.canStoreEnchantments` 返回 false；PigsPlus 电力附魔台等依赖该判断的设备会拒绝偏安物品。
+  - 版本约束：TofusThinking 1.0.21–1.1.5 均要求 NeoForge `[21.1.265,)`，当前 `AnC_Addon` 为 21.1.249，需升级 NeoForge 才能加载。Plasticraft 26.8+snapshot.57 要求 AnvilCraft `[1.6.0+snapshot.2169,)`，按 FML 的 Maven 版本比较，官方 `1.6.0` 也不满足；Plasticraft 26.12+snapshot.156 还要求 NeoForge `[21.1.265,)` 与 AnvilLib 714，当前更不满足。`AnC_Addon` 内已有禁用的 AnvilCraft `1.6.1+build.3216`，其内嵌 AnvilLib `2.0.1+snapshot.714`，可满足新版本下限；本模组依赖为 AnvilCraft `[1.6.0,)` / NeoForge `[21,)`，已静态确认 1.6.1 中 Wheel 与自动附魔台的注入目标仍存在（未在 1.6.1 下运行）。
+  - 重新编译（80 个 class）并打包 0.1.0 jar（SHA-256 `7F603826A417ABE03F9904CF4B516985779CEFE2D4E07BA3F85125232F22DC92`），覆盖 `AnC_Addon`。未启动游戏实测（此前 PigsPlus 2.17.1 与旧 jar 的启动日志无加载错误）。
 
 ## 七、最终功能清单
 
@@ -496,7 +520,7 @@ if (player.level().isClientSide && 主手 instanceof RingedAutumniumBroadswordIt
 |---|---|---|
 | 秋枫合金 / 合金块 | `autumnium_alloy` / `autumnium_alloy_block` | 基础材料：合金可由 铜锭+陶瓦+`is_autumnium_component` 合成；9 合金 ↔ 1 合金块 |
 | 秋枫共振器 | `autumnium_resonator` | 偏安；254耐久/铁级挖掘；仅共振器形态；可共振挖掘；不可铁砧修复 |
-| 秋枫飘升机 | `autumnium_ionocraft` | 偏安；432耐久/护甲+4；创造飞行、飞行耗耐久、损毁纹理；穿戴用背包模型；粒子复用本体离子背包排气粒子 |
+| 秋枫飘升翼 | `autumnium_ionocraft` | 偏安；432耐久/护甲+4；创造飞行、飞行耗耐久、损毁纹理；穿戴用背包模型；粒子复用本体离子背包排气粒子 |
 | 秋枫三/五/七/九环刀 | `ringed_autumnium_broadsword_3/5/7/9` | 见下 |
 
 ### 词条（组件驱动）
@@ -559,9 +583,9 @@ if (player.level().isClientSide && 主手 instanceof RingedAutumniumBroadswordIt
 
 - 4 把刀模型：`src/main/resources/assets/anvilcraft_deerplus/models/item/ringed_autumnium_broadsword_{3,5,7,9}.json`（紧凑格式，`parent` 指向公共 display 父模型 `ringed_autumnium_broadsword_display.json`；2026-08-13 重构，消除重复 display，4 刀+父模型 50.6KB → 31.3KB）
 - 刀贴图：`textures/item/ringed_autumnium_broadsword.png`（32x32）
-- 飘升机：穿戴用 AnvilCraft 飘升机背包模型（`AutumniumIonocraftItem.getHumanoidArmorModel`）+ `textures/entity/equipment/autumnium_ionocraft.png`（64×32）；物品图标 `textures/item/autumnium_ionocraft.png`（16×16）；`getArmorTexture` 返回设备贴图
-- 新增 mixin：`AnvilMenuResultMixin`、`EnchantmentScreenMixin`
-- 修改 mixin：`AnvilMenuMixin`、`EnchantmentMenuMixin`、`PlayerMixin`、`GrindstoneMenuMixin` 等
+- 秋枫飘升翼：穿戴用内嵌旧版飘升机背包模型（`client/model/AutumniumIonocraftModel`，层 `anvilcraft_deerplus:autumnium_ionocraft`）+ `textures/entity/equipment/autumnium_ionocraft.png`（64×32）；物品图标 `textures/item/autumnium_ionocraft.png`（16×16）；`getArmorTexture` 返回设备贴图
+- mixin（保留）：`EnchantmentScreenMixin`、`EnchantmentMenuMixin`、`AnvilMenuMixin`、`PlayerMixin`、`LootItemRandomChanceWithEnchantedBonusConditionVyingMixin`、`WheelLifecycleEventListenerMixin`、`AutoEnchantingTableInputMixin`
+- 已移除 mixin：`AnvilMenuResultMixin`、`ItemEnchantabilityMixin`、`ItemStackTooltipMixin`、`GrindstoneMenuMixin`、`LivingEntitySweepMixin`
 - 核心：`AddonComponents`、`AffixHelper`、`BladeAffixes`、`AddonTagHandler`、`AddonRecipeHandler`
 - 重锻面板：代码、注册、生成数据与手册章节已于 2026-12-26 删除；保留 `assets/anvilcraft_deerplus/blockstates/reforging_panel.json`、`models/` 中面板模型、`textures/block/reforging_panel.png`、`textures/block/redstone_wire_line_*.png`、`textures/gui/button_cycle.png`
 - ageratum 手册（`assets/anvilcraft/ageratum/zh_cn|en_us/173_deerplus/`）：`index.md`（总览）+ `000_alloy`（秋枫合金/合金块）+ `001_resonator` + `002_ionocraft` + `003_broadsword`（四档属性/锻造升级/真实横扫/亡灵特攻）+ `004_affixes`（词条）+ `006_special_celestial_bodies`（特殊天体）；`005_reforging_panel` 已删除

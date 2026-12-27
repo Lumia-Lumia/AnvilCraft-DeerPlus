@@ -1,6 +1,6 @@
 ---
 navigation:
-  title: "§6秋枫飘升机"
+  title: "§6秋枫飘升翼"
   icon: "anvilcraft_deerplus:autumnium_ionocraft"
 items:
   - anvilcraft_deerplus:autumnium_ionocraft
@@ -12,7 +12,7 @@ items:
 
 <recipe id="anvilcraft_deerplus:autumnium_ionocraft"/>
 
-穿在身上即可翱翔天空的秋枫飘升机，持「偏安」词条。
+穿在身上即可翱翔天空的秋枫飘升翼，持「偏安」词条。
 
 ## 特性
 

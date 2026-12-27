@@ -55,19 +55,25 @@ public final class AffixHelper {
     /**
      * 偏安：把物品上已有的附魔转移到 {@link AddonComponents#TRANQUIL_ENCHANTMENTS}，
      * 使这些附魔全部失效（EnchantmentHelper 读不到），但保留在 tooltip 中显示。
+     *
+     * <p>空的原版 {@code ENCHANTMENTS} 组件也会被移除，使
+     * {@code EnchantmentHelper.canStoreEnchantments} 返回 false；这样依赖该判断的附属附魔设备
+     * （例如 PigsPlus 的电力附魔台）也不会接收偏安物品。</p>
      */
     public static void absorbEnchantments(ItemStack stack) {
         if (!hasTranquil(stack)) return;
         ItemEnchantments enchantments = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-        if (enchantments.isEmpty()) return;
-
-        ItemEnchantments stored = getTranquilEnchantments(stack);
-        ItemEnchantments.Mutable storedMut = new ItemEnchantments.Mutable(stored);
-        for (Holder<Enchantment> enchantment : enchantments.keySet()) {
-            storedMut.set(enchantment, enchantments.getLevel(enchantment));
+        if (!enchantments.isEmpty()) {
+            ItemEnchantments stored = getTranquilEnchantments(stack);
+            ItemEnchantments.Mutable storedMut = new ItemEnchantments.Mutable(stored);
+            for (Holder<Enchantment> enchantment : enchantments.keySet()) {
+                storedMut.set(enchantment, enchantments.getLevel(enchantment));
+            }
+            stack.set(AddonComponents.TRANQUIL_ENCHANTMENTS, storedMut.toImmutable());
         }
-        stack.set(AddonComponents.TRANQUIL_ENCHANTMENTS, storedMut.toImmutable());
-        stack.remove(DataComponents.ENCHANTMENTS);
+        if (stack.has(DataComponents.ENCHANTMENTS)) {
+            stack.remove(DataComponents.ENCHANTMENTS);
+        }
     }
 
     /**

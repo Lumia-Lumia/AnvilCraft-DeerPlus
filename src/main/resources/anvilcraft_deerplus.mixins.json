@@ -4,14 +4,10 @@
   "package": "dev.anvilcraft.deerplus.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "ItemEnchantabilityMixin",
-    "GrindstoneMenuMixin",
     "EnchantmentMenuMixin",
     "AnvilMenuMixin",
-    "AnvilMenuResultMixin",
+    "AutoEnchantingTableInputMixin",
     "PlayerMixin",
-    "LivingEntitySweepMixin",
-    "ItemStackTooltipMixin",
     "LootItemRandomChanceWithEnchantedBonusConditionVyingMixin"
   ],
   "client": [

@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * 客户端攻击挥空（点空气）时通知服务端的包，用于区分「攻击挥刀」与交互/丢物品的挥刀。
+ * 客户端攻击挥空（点空气/方块）时通知服务端直接执行横扫的包。
  */
 public record AutumniumSwingPacket() implements IServerboundPacket {
     public static final Type<AutumniumSwingPacket> TYPE =
@@ -25,6 +25,6 @@ public record AutumniumSwingPacket() implements IServerboundPacket {
 
     @Override
     public void handleOnServer(Player player) {
-        TrueSweepHelper.markAttackSwing(player);
+        TrueSweepHelper.sweepOnMiss(player);
     }
 }

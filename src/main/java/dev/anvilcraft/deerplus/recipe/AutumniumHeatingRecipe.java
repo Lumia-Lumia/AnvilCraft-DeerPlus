@@ -36,6 +36,9 @@ import java.util.List;
  *
  * <p>使用 AnvilCraft 的高温熔炼机制：铁砧砸击底部有工作的电加热器或燃烧加热器的
  * 炼药锅/鱼缸，输入五环刀 + 2 个金属粒，生成七环刀并合并词条。</p>
+ *
+ * <p>产物由 {@link AutumniumAffixMergeOutcome} 以计划产物形式输出：
+ * 炼药锅/普通容器走标准世界中配方提交，鱼缸则把位于鱼缸方块内的产物写入其输出槽。</p>
  */
 public class AutumniumHeatingRecipe extends AbstractProcessRecipe<AutumniumHeatingRecipe> {
     private static final Vec3 INPUT_OFFSET = new Vec3(0.0, -0.375, 0.0);
@@ -61,7 +64,12 @@ public class AutumniumHeatingRecipe extends AbstractProcessRecipe<AutumniumHeati
         if (!RingComponentUpgradeData.hasSingleBladeStack(context, INPUT_OFFSET, INPUT_RANGE)) {
             return false;
         }
-        return super.matches(context, level);
+        boolean matched = super.matches(context, level);
+        if (matched) {
+            // 鱼缸批处理路线不会调用 assemble，必须在匹配成功时立刻保留消耗凭据
+            RingComponentUpgradeData.capture(context);
+        }
+        return matched;
     }
 
     @Override

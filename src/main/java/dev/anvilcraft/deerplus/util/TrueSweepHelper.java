@@ -1,5 +1,6 @@
 package dev.anvilcraft.deerplus.util;
 
+import dev.anvilcraft.deerplus.item.RingedAutumniumBroadswordItem;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -8,56 +9,35 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.AABB;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * 秋枫大环刀真实横扫的共享工具。
  */
 public final class TrueSweepHelper {
-    /**
-     * 服务端：标记当前是否处于 Player.attack 中（存储 gameTime，同 tick 有效）。
-     * 存时间戳而非布尔：即使异常中断未复位，下个 tick 旧值自动失效，避免永久卡死。
-     */
-    public static final ThreadLocal<Long> ATTACKING = new ThreadLocal<>();
-
-    /** 服务端：标记本次攻击（同 tick 有效） */
-    public static void markAttacking(Player player) {
-        ATTACKING.set(player.level().getGameTime());
-    }
-
-    /** 服务端：当前是否正处于 Player.attack 调用中（与标记同 tick） */
-    public static boolean isAttacking(Player player) {
-        Long tick = ATTACKING.get();
-        return tick != null && tick == player.level().getGameTime();
-    }
-
-    /** 服务端：记录玩家最近一次「攻击挥刀」（本 tick 有效），用于排除交互/丢物品的挥刀 */
-    private static final Map<UUID, Long> ATTACK_SWING_TICKS = new HashMap<>();
-
-    /** 服务端：标记玩家本次挥刀来自攻击挥空 */
-    public static void markAttackSwing(Player player) {
-        long now = player.level().getGameTime();
-        ATTACK_SWING_TICKS.put(player.getUUID(), now);
-        // 清理所有已过期（>1 tick）的标记，Map 只保留活跃挥刀，防止只增不删
-        ATTACK_SWING_TICKS.entrySet().removeIf(e -> now - e.getValue() > 1);
-    }
-
-    /** 服务端：判断本次挥刀是否为攻击挥空（近几个 tick 内标记过，容忍网络往返延迟） */
-    public static boolean isAttackSwing(Player player) {
-        Long tick = ATTACK_SWING_TICKS.get(player.getUUID());
-        return tick != null && player.level().getGameTime() - tick <= 3;
-    }
-
     private TrueSweepHelper() {
+    }
+
+    /**
+     * 攻击挥空（左键空气/方块）时，在玩家面前触发一次真实横扫。
+     */
+    public static void sweepOnMiss(Player player) {
+        if (player.level().isClientSide) return;
+        if (!(player.getMainHandItem().getItem() instanceof RingedAutumniumBroadswordItem)) return;
+        if (player.getAttackStrengthScale(0.5F) < 0.9F) return;
+
+        DamageSource source = player.damageSources().playerAttack(player);
+        float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        Vec3 look = player.getLookAngle();
+        Vec3 center = player.getEyePosition().add(look.x * 1.5, look.y * 1.5, look.z * 1.5);
+        sweepAround(player, new AABB(center, center).inflate(2.5, 1.0, 2.5), source, damage, null);
     }
 
     /**

@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * 秋枫飘升机飞行状态同步包（Server → Client）。
+ * 秋枫飘升翼飞行状态同步包（Server → Client）。
  *
  * <p>当玩家开始/停止用飘升机飞行时通知周边客户端，供排气粒子渲染精确判断。
  * 机制与飘升机背包 {@code IonocraftBackpackFlyingPacket} 一致：远程玩家的

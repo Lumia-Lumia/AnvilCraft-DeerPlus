@@ -1,6 +1,6 @@
 ---
 navigation:
-  title: "§6Autumnium Ionocraft"
+  title: "§6Autumnium Ionocraft Backpack"
   icon: "anvilcraft_deerplus:autumnium_ionocraft"
 items:
   - anvilcraft_deerplus:autumnium_ionocraft

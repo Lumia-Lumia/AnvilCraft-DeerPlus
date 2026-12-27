@@ -3,6 +3,7 @@ package dev.anvilcraft.deerplus.item;
 import com.mojang.datafixers.util.Unit;
 import dev.anvilcraft.deerplus.AnvilCraftDeerPlus;
 import dev.anvilcraft.deerplus.init.AddonComponents;
+import dev.anvilcraft.deerplus.item.property.component.AffixHelper;
 import dev.anvilcraft.deerplus.network.AutumniumIonocraftFlyingPacket;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
@@ -24,14 +25,15 @@ import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * 秋枫飘升机。
+ * 秋枫飘升翼。
  *
  * <p>持有词条「偏安」。穿在身上时提供 +4 护甲，并像飘升机背包一样为玩家启用创造飞行。
  * 飞行时每秒消耗 1 点耐久；耐久降到 1 时失效并显示损毁纹理（类似鞘翅），
@@ -81,8 +83,16 @@ public class AutumniumIonocraftItem extends ArmorItem {
     }
 
     @Override
+    public boolean isEnchantable(ItemStack stack) {
+        return !AffixHelper.hasTranquil(stack) && super.isEnchantable(stack);
+    }
+
+    @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
         super.inventoryTick(stack, level, entity, slotId, isSelected);
+        if (!level.isClientSide) {
+            AffixHelper.absorbEnchantments(stack);
+        }
         if (entity instanceof Player player) {
             tickFlight(stack, level, player);
         }
@@ -111,7 +121,7 @@ public class AutumniumIonocraftItem extends ArmorItem {
     }
 
     /** 服务端：追踪玩家飘升机飞行状态，变化时广播到周边客户端（供排气粒子判断） */
-    private static final Map<UUID, Boolean> FLYING_TRACKER = new HashMap<>();
+    private static final Set<UUID> FLYING_PLAYERS = new HashSet<>();
 
     /**
      * 服务端：按玩家 tick 监测飘升机飞行状态，状态变化时广播到周边客户端。
@@ -126,8 +136,10 @@ public class AutumniumIonocraftItem extends ArmorItem {
             && player.getAbilities().flying
             && !player.isCreative()
             && !player.isSpectator();
-        Boolean prevFlying = FLYING_TRACKER.put(player.getUUID(), nowFlying);
-        if (prevFlying == null || prevFlying != nowFlying) {
+        boolean changed = nowFlying
+            ? FLYING_PLAYERS.add(player.getUUID())
+            : FLYING_PLAYERS.remove(player.getUUID());
+        if (changed) {
             PacketDistributor.sendToPlayersTrackingEntity(
                 player,
                 new AutumniumIonocraftFlyingPacket(player.getId(), nowFlying)

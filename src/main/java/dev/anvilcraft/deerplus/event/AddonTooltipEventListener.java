@@ -1,6 +1,7 @@
 package dev.anvilcraft.deerplus.event;
 
 import dev.anvilcraft.deerplus.AnvilCraftDeerPlus;
+import dev.anvilcraft.deerplus.init.AddonComponents;
 import dev.anvilcraft.deerplus.item.property.component.AffixHelper;
 import dev.anvilcraft.deerplus.item.property.component.BladeAffixes;
 import dev.anvilcraft.deerplus.recipe.data.VyingMergeData;
@@ -10,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -83,21 +85,36 @@ public class AddonTooltipEventListener {
     }
 
     /**
-     * 把「永恒」词条移到 tooltip 最顶部（名称下方第一行）。
+     * 最后整理 tooltip：把「永恒」词条和偏安物品被吸收的附魔放到名称下方。
      *
      * <p>AnvilCraft 的 propertyTooltip 会把词条插到附魔行之后（有附魔时被挤到最后），
-     * 此处用 {@link EventPriority#LOWEST} 在其之后修正为置顶，确保永恒已添加到列表中。</p>
+     * 此处用 {@link EventPriority#LOWEST} 在其之后修正为置顶，确保永恒已添加到列表中。
+     * 偏安物品被吸收的附魔需要显示在名称下方、词条之前，因此也在事件末尾插入。</p>
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void moveEternalToTop(ItemTooltipEvent event) {
+    public static void finalizeTooltip(ItemTooltipEvent event) {
         List<Component> tooltip = event.getToolTip();
         for (int i = 1; i < tooltip.size(); i++) {
             if (tooltip.get(i).getContents() instanceof TranslatableContents t
                 && t.getKey().equals("tooltip.anvilcraft.property.eternal")) {
                 Component eternal = tooltip.remove(i);
                 tooltip.add(Math.min(1, tooltip.size()), eternal);
-                return;
+                break;
             }
+        }
+
+        ItemStack stack = event.getItemStack();
+        ItemEnchantments stored = AffixHelper.getTranquilEnchantments(stack);
+        if (stored.isEmpty()) return;
+        List<Component> absorbed = new ArrayList<>();
+        stack.addToTooltip(
+            AddonComponents.TRANQUIL_ENCHANTMENTS,
+            event.getContext(),
+            line -> absorbed.add(line.copy().withColor(0x5D241F)),
+            event.getFlags()
+        );
+        if (!absorbed.isEmpty()) {
+            tooltip.addAll(Math.min(1, tooltip.size()), absorbed);
         }
     }
 }

@@ -17,6 +17,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -31,6 +32,12 @@ import java.util.List;
  * 若本类不是其子类，JEI 显示冲压配方时会抛 {@link ClassCastException}。</p>
  */
 public class AutumniumStampingRecipe extends StampingRecipe {
+    /**
+     * 1.6 冲压台从台底输出产物：context.pos 位于冲压台顶面，-1.0 即落到冲压台底部
+     * （与 ItemStampingBehavior 的 pos.below().getCenter() + 0.5 对齐）。
+     */
+    private static final Vec3 OUTPUT_OFFSET = new Vec3(0.0, -1.0, 0.0);
+
     private final Item target;
 
     public AutumniumStampingRecipe(
@@ -40,9 +47,8 @@ public class AutumniumStampingRecipe extends StampingRecipe {
         // 输出由 AutumniumAffixMergeOutcome 生成带词条的新刀；JEI 展示用 getResultItems() 返回 target
         super(itemIngredients, List.of());
         this.target = target;
-        this.getProperty().addOutcome(
-            new AutumniumAffixMergeOutcome(this.getProperty().getItemOutputOffset(), target)
-        );
+        this.getProperty().setItemOutputOffset(OUTPUT_OFFSET);
+        this.getProperty().addOutcome(new AutumniumAffixMergeOutcome(OUTPUT_OFFSET, target));
     }
 
     @Override
@@ -53,7 +59,12 @@ public class AutumniumStampingRecipe extends StampingRecipe {
         )) {
             return false;
         }
-        return super.matches(context, level);
+        boolean matched = super.matches(context, level);
+        if (matched) {
+            // 匹配成功时输入谓词的消耗凭据仍未认领，供计划产物读取
+            RingComponentUpgradeData.capture(context);
+        }
+        return matched;
     }
 
     @Override

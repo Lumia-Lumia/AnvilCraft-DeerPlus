@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 秋枫飘升机客户端处理器 — 飞行时喷出羽毛般的白至亮灰排气粒子。
+ * 秋枫飘升翼客户端处理器 — 飞行时喷出羽毛般的白至亮灰排气粒子。
  * 粒子位置跟随玩家身体模型（yBodyRot）旋转，与飘升机引擎位置一致。
  */
 @EventBusSubscriber(modid = AnvilCraftDeerPlus.MOD_ID, value = Dist.CLIENT)

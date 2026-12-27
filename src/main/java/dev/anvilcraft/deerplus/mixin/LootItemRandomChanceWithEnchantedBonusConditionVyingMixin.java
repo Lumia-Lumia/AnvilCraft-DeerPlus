@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
  *
  * <p>怪物战利品表的稀有掉落（如僵尸的铁锭、胡萝卜）通过
  * {@code random_chance_with_enchanted_bonus} 条件判定。持有「逐鹿」等级 N 的武器击杀时，
- * 稀有掉落概率按 N 倍放大（最高 100%）。</p>
+ * 稀有掉落概率提升为 {@code P + (1 - P) × N / 10}，10 级必定触发。</p>
  */
 @Mixin(LootItemRandomChanceWithEnchantedBonusCondition.class)
 public abstract class LootItemRandomChanceWithEnchantedBonusConditionVyingMixin {
