@@ -34,7 +34,7 @@ apply from: "$rootDir/gradle/scripts/repositories.gradle"
 apply from: "$rootDir/gradle/scripts/jars.gradle"
 apply from: "$rootDir/gradle/scripts/publishing.gradle"
 apply from: "$rootDir/gradle/scripts/resources.gradle"
-apply from: "$rootDir/dependencies.gradle"
+apply from: "$rootDir/gradle/scripts/dependencies.gradle"
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
@@ -51,6 +51,15 @@ lombok {
     version = "1.18.34"
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
 tasks.withType(ProcessResources).configureEach {
+    filteringCharset = 'UTF-8'
     duplicatesStrategy = DuplicatesStrategy.WARN
+}
+
+tasks.named('createMinecraftArtifacts').configure {
+    dependsOn 'generateModMetadata'
 }

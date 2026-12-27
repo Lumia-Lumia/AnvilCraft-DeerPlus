@@ -1,10 +1,11 @@
 # AI_CODING_NOTES
 
-铁砧工艺（AnvilCraft）附属 mod **AnvilCraft: DearPlus** 的完整开发记录与交接说明（含全部用户需求）。
+铁砧工艺（AnvilCraft）附属 mod **AnvilCraft-DeerPlus**（mod id `anvilcraft_deerplus`）的完整开发记录与交接说明（含全部用户需求）。
 
-- **环境**：Minecraft 1.21.1 + NeoForge，分支 `releases/1.21.1/1.6`
-- **参考**：https://github.com/Anvil-Dev/AnvilCraft
+- **环境**：Minecraft 1.21.1 + NeoForge，AnvilCraft 1.6.0 正式版，AnvilLib 2.0.1+snapshot.703
+- **参考**：https://github.com/Anvil-Dev/AnvilCraft 、https://github.com/TBPig/AnvilCraft-PigsPlus
 - **用途**：为 AI/开发者提供跨会话的项目上下文、完整需求、功能清单、技术要点与当前状态。
+- **注意**：历史章节保留旧需求记录；mod id/命名空间已统一为 `anvilcraft_deerplus`，重锻面板相关代码与手册已于 2026-12-26 删除（素材保留），以会话 14 与文末“当前状态”为准。
 
 ---
 
@@ -17,14 +18,15 @@
 | 3 `b0a3e4b9` | 2026-08-06 ~ 08-12 | 主开发：3 物品 + 5 词条 + 全套机制 | 完成，结尾遗留 3 个九环刀问题 |
 | 4 `d6467b96` | 2026-08-12 ~ 08-13 | 解决遗留问题、逐鹿免费用、命名重构、3D 模型 | 基本完成；结尾遗漏 3eb0b138 总结 |
 | 5 | 2026-08-13 ~ 08-15 | 版本更新、共振器/大环刀收尾、逐鹿设定重构、代码审查 | 完成，遗留审查报告 16高+17中 待修复 |
-| 6 | 2026-08-15 ~ 08-16 | 代码审查修复（22 项）、攻击 6/7/8/12、共振器耐久 254/攻击 6、飘升机粒子复用本体+飞行同步、**完整重命名 AnvilCraft: DearPlus（mod id→anvilcraft_dearplus、包名/命名空间/手册目录全改）** | 基本完成 |
-| 7（当前） | 2026-08-16 | 会话记录整理：历史会话 jsonl/附属目录/memory 从旧路径 `~/.claude/projects/...-CelestialReforge` 迁移至 `...-DearPlus` 并删除旧目录 | 完成 |
+| 6 | 2026-08-15 ~ 08-16 | 代码审查修复（22 项）、攻击 6/7/8/12、共振器耐久 254/攻击 6、飘升机粒子复用本体+飞行同步、**完整重命名 AnvilCraft: DeerPlus（mod id→anvilcraft_deerplus、包名/命名空间/手册目录全改）** | 基本完成 |
+| 7（当前） | 2026-08-16 | 会话记录整理：历史会话 jsonl/附属目录/memory 从旧路径 `~/.claude/projects/...-CelestialReforge` 迁移至 `...-DeerPlus` 并删除旧目录 | 完成 |
 | 8 | 2026-08-16 | 更新铁砧工艺至 `1.6.0+snapshot.2156`（AnvilLib 同步 `2.0.0+snapshot.506`），修复 `ModRegistries` API 变更导致的启动崩溃 | 完成 |
 | 9 | 2026-08-17 | 代码审查拒绝项归档至交接文档（6.11）、删除 `CODE_REVIEW_REPORT.md` | 完成 |
 | 10 | 2026-08-17 | 1.2.0：锻星砧新增 5 个特殊天体（繁花/茂林/稻果/晶石/鼹鼠）+ 鼹鼠流体 bug 修复 + 资源调整 | 完成 |
 | 11 | 2026-08-18 | 真实横扫崩溃修复（MixinExtras `@WrapOperation` 实例参数）+ 挥空链路事件化（`PlayerInteractEvent.LeftClickEmpty`） | 完成，待玩家实测 |
 | 12 | 2026-08-18 | 更新铁砧工艺至 `1.6.0+snapshot.2169`（AnvilLib 同步 `2.0.0+snapshot.511`） | 完成 |
 | 13 | 2026-08-19 | 大环刀点方块优先触发真实横扫（`LeftClickBlock` 事件 + 保留挖掘） | 完成 |
+| 14 | 2026-12-26 | 重构：名称/命名空间统一为 `anvilcraft_deerplus`；删除重锻面板代码与手册；适配 AnvilCraft 1.6.0 正式版；格式对齐 PigsPlus | 完成（javac 编译验证；Gradle 构建/运行游戏因网络未执行） |
 
 ---
 
@@ -43,7 +45,7 @@
 ### 3.1 秋枫合金与合金块（07-26 ~ 07-27）
 
 - 修复 Autumnium Alloy 名称不显示（承接会话 1）：
-  - 根因 1：mod ID 由 `anvilcraft_addon_template` 重命名为 `anvilcraft_dearplus` 后未重新运行数据生成，`src/generated/resources` 仍是旧命名空间 → 运行 `./gradlew runData`
+  - 根因 1：mod ID 由 `anvilcraft_addon_template` 重命名为 `anvilcraft_deerplus` 后未重新运行数据生成，`src/generated/resources` 仍是旧命名空间 → 运行 `./gradlew runData`
   - 根因 2：缺少物品纹理 `textures/item/autumnium_alloy.png`，`runData` 报 `Texture ... does not exist` → 先用占位纹理复制
 - `example_block` → `autumnium_alloy_block`：完成注册、方块/物品模型、方块状态、战利品表
 - 配方：
@@ -114,7 +116,7 @@
 - 分支改名 `releases/1.21.1/1.6`
 
 **文档（ageratum 手册）：**
-- 中文：`assets/anvilcraft/ageratum/zh_cn/173_dearplus/`（`index.md` + `000_reforging_panel.md` 介绍重锻面板）
+- 中文：`assets/anvilcraft/ageratum/zh_cn/173_deerplus/`（`index.md` + `000_reforging_panel.md` 介绍重锻面板）
 - 英文：同结构 `en_us/` 版本
 
 **语言文件与 tooltip：**
@@ -317,9 +319,9 @@
 - `gradle/libs.versions.toml`：anvilcraft `1.6.0+snapshot.2144` → `1.6.0+snapshot.2156`；anvillib `2.0.0+snapshot.500` → `2.0.0+snapshot.506`（与 AnvilCraft JarJar 内嵌版本一致，经 POM 确认）
 - `ModCustomDataComponents.java`：import 改 `init.registry.ModRegistries`、`CUSTOM_DATA_TYPE_KEY` 改 `CUSTOM_DATA_TYPE`
 - workflow：`ci.yml` / `pull_request.yml` 的 `extra-mods` 更新为 `anvilcraft:1.21.1-1.6.0+snapshot.2156`
-- config section key 变更：anvillib 506 将 config section 命名从 `anvilcraft_dearplus` 改为点分 `anvilcraft.dearplus`（`en_us`/`en_ud` 由 runData 自动更新）；手工维护的 `zh_cn.json` 中两行 `configuration.section.anvilcraft.dearplus.common.toml*` key 需手动同步，否则中文 config 标题不显示
+- config section key 变更：anvillib 506 将 config section 命名从 `anvilcraft_deerplus` 改为点分 `anvilcraft.deerplus`（`en_us`/`en_ud` 由 runData 自动更新）；手工维护的 `zh_cn.json` 中两行 `configuration.section.anvilcraft.deerplus.common.toml*` key 需手动同步，否则中文 config 标题不显示
 
-**验证**：`compileJava` / `runData` / `build` 全部通过；字节码确认引用新包新字段；两个指向 AnvilCraft 类的 mixin target（`AnvilMenuResult`、`WheelLifecycleEventListener`）在 2156 jar 中均存在。**版本号升至 `1.1.1`**（`gradle.properties` mod_version，区分已发布的 1.1.0），构建产物 `build/libs/anvilcraft_dearplus-neoforge-1.21.1-1.1.1.jar`。
+**验证**：`compileJava` / `runData` / `build` 全部通过；字节码确认引用新包新字段；两个指向 AnvilCraft 类的 mixin target（`AnvilMenuResult`、`WheelLifecycleEventListener`）在 2156 jar 中均存在。**版本号升至 `1.1.1`**（`gradle.properties` mod_version，区分已发布的 1.1.0），构建产物 `build/libs/anvilcraft_deerplus-neoforge-1.21.1-1.1.1.jar`。
 
 ### 6.10 会话 8 续：JEI 崩溃 + 飘升机 tooltip 修复（2026-08-16）
 
@@ -366,7 +368,7 @@
 - **H2** `ReforgingPanelBlockEntity.tick` 每 tick 多次方块/实体查找（`findCfaController`/`matchesFilter`/`canReforge`）：单次评估为廉价 getter（仅 1 次 `getBlockEntity`），影响可忽略
 - **H3** `TrueSweepHelper.sweepAround` 5×2×5 全量实体扫描 + 每目标完整伤害结算：真实横扫「打一片」为设计卖点，接受密集场景卡顿
 - **H9** `RingedAutumniumBroadswordRepairRecipe` JEI 显示与实际不符（硬编码 result 3 环刀 vs 任意环刀满耐久）：修复方案 `getResultItem=EMPTY` 与 `ItemStack.STREAM_CODEC` 序列化冲突（配方网络同步崩溃），已回退，保持现状
-- **H15** `anvilcraft_dearplus.mixins.json` `defaultRequire=1` 注入点不匹配即加载崩溃：保持崩溃式报错（`require=0` 静默失效更糟）+ 版本范围无界
+- **H15** `anvilcraft_deerplus.mixins.json` `defaultRequire=1` 注入点不匹配即加载崩溃：保持崩溃式报错（`require=0` 静默失效更糟）+ 版本范围无界
 - **H16** 版本依赖 `[1.6.0,)` 无界 + 重锻面板大量用 CFA 内部 API（`getEffectiveBodyDataForRendering`/`getPlanetaryResourceSet`/`startSearch`）：保持无界以兼容 AnvilCraft 正式版，接受内部 API 兼容风险
 
 **中严重度（7 项，决策不改）**
@@ -399,8 +401,8 @@
 | 鼹鼠 | `mole_of_moles` | 35/5/1/5 | ❌/低 | 0/4/30° | 成书 | 5 矿产 / **原油+原始物质** / 无 |
 
 **实现**：
-- `AddonRecipeHandler` 新增 `initSpecialCelestialBodies` + `saveSpecialCelestialBody`，模仿本体 `SpecialCelestialBodyRecipeLoader`（`provider.accept(id, recipe, advancement)` + `RecipeUnlockedTrigger` 配方成就）；配方 id = `anvilcraft_dearplus:special_celestial_body/{name}`
-- 模型/贴图：复制 `planet_overworld.json`/`.png` 改名 `planet_{flower,forest,fruit,crystal,mole}` 到 `assets/anvilcraft_dearplus`（模型 textures 引用改本 mod 命名空间）；**2026-08-19 正式美术就位**：5 张 64×64 正式贴图已替换，晶石星球 `planet_crystal` 另换正式晶体模型（11 元素，含 10 个负方块尖刺，UV 取贴图右下角 13.25~15.5 区域）
+- `AddonRecipeHandler` 新增 `initSpecialCelestialBodies` + `saveSpecialCelestialBody`，模仿本体 `SpecialCelestialBodyRecipeLoader`（`provider.accept(id, recipe, advancement)` + `RecipeUnlockedTrigger` 配方成就）；配方 id = `anvilcraft_deerplus:special_celestial_body/{name}`
+- 模型/贴图：复制 `planet_overworld.json`/`.png` 改名 `planet_{flower,forest,fruit,crystal,mole}` 到 `assets/anvilcraft_deerplus`（模型 textures 引用改本 mod 命名空间）；**2026-08-19 正式美术就位**：5 张 64×64 正式贴图已替换，晶石星球 `planet_crystal` 另换正式晶体模型（11 元素，含 10 个负方块尖刺，UV 取贴图右下角 13.25~15.5 区域）
 - 语言：英文 `screen.anvilcraft.cfa.class.special.{name}`（`AddonLangHandler` 生成 en_us/en_ud）+ 中文（`zh_cn.json` 手动）
 - `gradle.properties` mod_version `1.1.1` → `1.2.0`
 
@@ -410,7 +412,7 @@
 **鼹鼠流体 bug 修复**（用户实测反馈）：初版把鼹鼠 `fluids` 误写为空列表 → 资源行不显示流体、行星抽取器抽不出流体。已补 `anvilcraft:oil` + `anvilcraft:primordial_matter`。
 
 **避坑新增**：
-- 特殊天体配方 `model` 字段要填**完整资源 id（含冒号）**如 `anvilcraft_dearplus:block/celestial_body/planet_flower`，否则 `SpecialCelestialBodyData.getModelLocation()` 落到 `anvilcraft:block/celestial_body/...` 找不到本 mod 模型
+- 特殊天体配方 `model` 字段要填**完整资源 id（含冒号）**如 `anvilcraft_deerplus:block/celestial_body/planet_flower`，否则 `SpecialCelestialBodyData.getModelLocation()` 落到 `anvilcraft:block/celestial_body/...` 找不到本 mod 模型
 - 配方 JSON 空列表字段（如无 fluids）会被 Codec 省略，属正常（反序列化 Optional 回退空）
 - **processResources 增量坑**：`./gradlew runData build` 增量构建时 `processResources` 可能不重新执行（疑似 configuration cache / 增量指纹问题），打包到 jar 的是旧 `src/generated` 数据 → 改配方后需加 `--rerun-tasks` 或 `clean`，并核对 `build/resources/main` 内容
 - 天体资源在**发现时**生成并缓存到 NBT，改配方后已发现的天体快照不更新，需重新搜索发现
@@ -420,7 +422,7 @@
 
 ### 6.13 会话 11：真实横扫崩溃修复 + 事件化（2026-08-18）
 
-**玩家崩溃报告**：`IncorrectArgumentCountException: Operation::call! Expected 1 but got 0. Expected types were [Player]`，触发于 `Player.attack` 内 `sweepAttack()` 调用点。环境 = **anvilcraft `1.6.0+snapshot.2166` + dearplus 1.1.1**（玩家 HuHukawaii，末地攻击时崩溃）。
+**玩家崩溃报告**：`IncorrectArgumentCountException: Operation::call! Expected 1 but got 0. Expected types were [Player]`，触发于 `Player.attack` 内 `sweepAttack()` 调用点。环境 = **anvilcraft `1.6.0+snapshot.2166` + deerplus 1.1.1**（玩家 HuHukawaii，末地攻击时崩溃）。
 
 **根因**：`PlayerMixin.skipVanillaSweepEffects`（`@WrapOperation` 包裹 `Player.sweepAttack()`）的 handler 捕获了目标实例（`Player instance` 第一参数），但调用 `original.call()` 时**没把实例传回**。MixinExtras 规则：**handler 第一个参数若是目标实例类型，`original.call` 必须把实例作为第一参数传回**（对照 AnvilCraft `EntityMixin.anvilcraft$fixFallingBlockEntity` 的 `original.call(instance, x, y, z)`）。修复一行：`original.call()` → `original.call(instance)`。
 
@@ -431,7 +433,7 @@
 - 保留：`LivingEntitySweepMixin.trueSweepOnSwing`（服务端挥空横扫执行，`@Inject` 非崩溃点）、`PlayerMixin` 的命中链路
 - **边界**：命中链路 mixin（`trueSweepOnAttack` 命中横扫、`skipVanillaSweep` 禁用原版横扫）**无法用事件替代**——它们拦截原版 `Player.attack` 攻击流程**内部**的调用，事件（如 `LivingIncomingDamageEvent`）在伤害结算后才触发，不拦截会出现**双横扫**。所以 mixin 不能完全去掉，只能让挥空链路事件化。
 
-**编译**：`compileJava` 通过。**待办**：玩家环境（2166 + 修复后 dearplus）实测确认。
+**编译**：`compileJava` 通过。**待办**：玩家环境（2166 + 修复后 deerplus）实测确认。
 
 **特殊星球大气层颜色（2026-08-18，暂不做）**：大气颜色由 `energy → Temperature（5 档）→ 固定 5 色`（`CelestialBodyRenderer.getAtmosphereColor`）决定，`SpecialCelestialBodyRecipe` **无颜色字段**。已联系 CFA 开发者加入该功能，**待本体支持后本 mod 再使用**；暂不改 energy（会连带改砧子匹配参数）也不写渲染 mixin（玩家 2166 与编译 2156 渲染内部可能有差异）。
 
@@ -463,13 +465,36 @@ if (player.level().isClientSide && 主手 instanceof RingedAutumniumBroadswordIt
 
 **边界**：点方块 = 横扫 + 开始破坏（裂纹），长按挖掉；横扫受攻击蓄力限制（满蓄力才触发）；`LeftClickBlock` 与 `LeftClickEmpty`（点空气）互补覆盖所有左键点击场景。
 
+### 6.16 会话 14：正式版重构（2026-12-26）
+
+**需求**：将模组名称与物品命名空间统一为 `anvilcraft_deerplus`；删除重锻面板相关代码与手册、保留素材；适配 AnvilCraft 1.6.0 正式版；格式规范参考 AnvilCraft-PigsPlus。
+
+**完成内容**
+- **命名统一**：mod id、资源命名空间、网络通道、数据组件 id、配置名统一为 `anvilcraft_deerplus`；包名 `dev.anvilcraft.addon.deerplus` → `dev.anvilcraft.deerplus`；主类 `AnvilCraftDeerPlus`；`mod_name=AnvilCraft-DeerPlus`；版本号 `0.1.0`。所有旧拼写与文件名已清理。
+- **删除重锻面板**：删除 `ReforgingPanelBlock(Entity)`、`ReforgingPanelScreen`、`ReforgingPanelMenu`、`ReforgingFilter(Data)`、`ModBlockEntities`、`ModMenuTypes` 及全部注册/语言/GUI 着色引用；删除其配方、成就、战利品表生成输出；删除 ageratum 中英 `005_reforging_panel.md` 与目录引用。**保留** `blockstates/reforging_panel.json`、`models/` 中面板模型、`textures/block/` 与 `textures/gui/button_cycle.png` 等素材。
+- **依赖**：AnvilCraft `1.6.0`、AnvilLib `2.0.1+snapshot.703`、NeoForge `21.1.238`、Minecraft `1.21.1`（`[1.21.1]`）；CI 的 `extra-mods` 改为 `anvilcraft:1.21.1-1.6.0`；`dependencies.gradle` 移至 `gradle/scripts/`。
+- **1.6.0 API 适配**：
+  - 飘升机护甲模型：`ModModelLayers.getIonocraftBackpackModel()` 已移除 → 在 `AnvilCraftDeerPlusClient` 通过 `RegisterClientExtensionsEvent` 注册扩展，`EquipmentModels.get(new ItemStack(ModItems.IONOCRAFT_BACKPACK.get()), original)` 复用背包模型；`broken` 物品属性改在客户端 setup 注册。移除物品类中的 `initializeClient`。
+  - 特殊天体：改用 1.6.0 构造器（显式 `Optional<ColorRGBA>` 大气颜色、`canBeShattered=false`、显式 landing `Optional.empty()`）；生成 JSON 同步为 `atmosphere` + `can_be_shattered` 新格式。
+  - 处理台机制：1.6.0 的冲压台/加工台把输入存入方块实体，输入谓词通过 `ICacheInput` 消耗凭据记录。冲压/高温熔炼配方改为在 `assemble` 前从匹配谓词读取 `getConsumedItems()` 捕获刀与金属粒（新 `RingComponentUpgradeData`），不再扫描世界 `ItemEntity`；单刀检查改走 `ItemCache` 计数。
+  - `AutumniumAffixMergeOutcome` 输出改为 `context.afterCommit` 延迟生成实体（避免回滚时提前刷出），仍保留 `IRecipeResultOffsetBlock` 偏移。
+  - 冲压产物偏移使用 1.6.0 `StampingRecipe` 默认值（`-1.0`，掉落在冲压台下方，与本体一致）；高温熔炼补齐 `CauldronProcessing.SUPER_HEATING`、`HeaterBlock.POWERED=false` 条件与 `SuperHeatingRecipe.ConsumeFuel`，并限制 `maxEfficiency=1`。
+  - 创造标签页改用 1.6.0 非弃用字段 `ANVILCRAFT_BUILDING_BLOCKS` / `ANVILCRAFT_ITEMS`。
+  - 删除仓库中过时的 AnvilCraft 源码拷贝目录 `dev/`。
+- **格式规范（参考 PigsPlus）**：每个 Java 包补充 `package-info.java`（Nonnull 注解）；移除通配符 import；UTF-8 编译/资源编码；`jars.gradle` 内嵌许可/说明文件按 mod id 重命名；补充 `AGENTS.md`。
+
+**验证与待办**
+- 使用 AnvilCraft 1.6.0 jar + AnvilLib 703 + NeoForge 1.21.1 编译缓存执行 `javac` 编译通过（仅剩原版 `Enchantment.canEnchant` 弃用提示）；全部 JSON 通过解析校验。
+- 当前环境访问 `maven.neoforged.net` 超时，无法执行 Gradle 构建与 `runData`；需在网络正常环境运行 `./gradlew build`（必要时 `--rerun-tasks`）并在游戏中验证冲压/高温熔炼/特殊天体/飘升机模型。
+- 2026-12-27：版本号按需求改为 `0.1.0`；在 Gradle 仍无法联网解析 NeoForge 依赖的情况下，用 final `javac` 编译结果 + 手工展开的 `neoforge.mods.toml` + 全部资源打包为 `anvilcraft_deerplus-neoforge-1.21.1-0.1.0.jar`，已复制到 `D:\MC\.minecraft\versions\AnC_Addon\mods`。
+- 2026-12-27：修复 GitHub issue #17：茂林星球生物资源中的无效物品 ID `minecraft:crimson_wart_block` 改为 `minecraft:nether_wart_block`，同步修改生成 JSON 并重新构建 0.1.0 jar 覆盖目标实例中的文件。
+
 ## 七、最终功能清单
 
 ### 物品
 | 物品 | 注册 id | 要点 |
 |---|---|---|
 | 秋枫合金 / 合金块 | `autumnium_alloy` / `autumnium_alloy_block` | 基础材料：合金可由 铜锭+陶瓦+`is_autumnium_component` 合成；9 合金 ↔ 1 合金块 |
-| 重锻面板 | `reforging_panel` | 锻星砧接口：GUI 配筛选条件、红石自动重锻、天体匹配时发红石、active 模型 |
 | 秋枫共振器 | `autumnium_resonator` | 偏安；254耐久/铁级挖掘；仅共振器形态；可共振挖掘；不可铁砧修复 |
 | 秋枫飘升机 | `autumnium_ionocraft` | 偏安；432耐久/护甲+4；创造飞行、飞行耗耐久、损毁纹理；穿戴用背包模型；粒子复用本体离子背包排气粒子 |
 | 秋枫三/五/七/九环刀 | `ringed_autumnium_broadsword_3/5/7/9` | 见下 |
@@ -493,12 +518,9 @@ if (player.level().isClientSide && 主手 instanceof RingedAutumniumBroadswordIt
 - **逐鹿带等级**（2026-08-14 重构）：`AddonComponents.VYING` 由 `Unit` 改为 `Integer`；九环刀初始逐鹿等级 1；`LootItemRandomChanceWithEnchantedBonusConditionVyingMixin` 提升稀有掉落概率：**P → P+(1-P)×L/10**（L=逐鹿等级，10 级必定掉落）；已放弃"强运"（PROVIDENCE）方案（PROVIDENCE 单例无法表示等级，且时运/掉落数量是两个战利品函数类无法合并 mixin）
 - 不可铁砧修复；工作台+合金块修复
 
-### 重锻面板特性
-- 接口方块：仅可紧贴锻星砧底边水平放置、方向背对锻星砧；锻星砧破坏时面板不连锁破坏
-- 筛选条件（GUI）：天体磁场 / 天体转速 / 行星特殊资源（任意/生物/文明/无），每项可选择参与/不参与
-- 自动重锻：收到红石信号即开始；天体匹配条件或无法锻造时不重锻
-- 红石输出：面板激活且天体匹配时，向上/下/FACING 方向发出强度 3 弱充能；仅水平侧面输入可激活
-- 状态区分：`POWERED`（模型激活/重锻中）与 `EMITTING`（天体匹配）分离；重锻中不发射信号
+### 重锻面板（已于 2026-12-26 删除）
+- 代码、注册、配方/成就/战利品表输出与 ageratum 手册章节已全部移除。
+- 仅保留 `assets/anvilcraft_deerplus/blockstates/reforging_panel.json`、`models/` 中的面板模型、`textures/block/` 与 `textures/gui/button_cycle.png` 等素材，供后续复用。
 
 ---
 
@@ -525,7 +547,7 @@ if (player.level().isClientSide && 主手 instanceof RingedAutumniumBroadswordIt
 20. **`TieredItem` 不覆写 `isCorrectToolForDrops`**：默认按 `Tool` 组件的 `minesAndDrops` 规则判断，**不校验 tier 等级**。`ResonatorItem`（AnvilCraft）同样未覆写 → 会误挖黑曜石/远古残骸并掉落。自建工具需像 `PickaxeItem` 一样覆写该方法，结合 `getTier().getIncorrectBlocksForDrops()` 判断等级（秋枫共振器 2026-08-14 已修）。
 21. **`Enchantments.SWEEPING_EDGE` 是 `ResourceKey` 不是 `Holder`**：取附魔等级需 `level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(...)` 再 `stack.getEnchantmentLevel(holder)`。
 22. **`StreamCodec.unit(...)` 编码校验引用相等**：配方运行时创建的新实例与 unit 实例不同会抛 `Can't encode ... expected ...`。无字段类应改用 `StreamCodec.of((buf, v) -> {}, buf -> new X())`（编码写空、解码返回新实例）；`MapCodec.unit` 的 encode 不校验，可安全用于无字段类（九环刀合并 modifier 2026-08-14 已修）。
-23. **AddonConfig 配置格式**（`dev.anvilcraft.lib.v2.config`，`AddonConfig.java`，运行时经 `AnvilCraftDearPlus.CONFIG` 读取）：`@Config(name=MOD_ID)` 类 + 字段 `@Comment("...")`；boolean 直接 `public boolean xxx = false;`；受限整数加 `@BoundedDiscrete(max=, min=)`；字符串 `public String xxx = "";`（模板自带的 `logDirtBlock`/`magicNumber`/`magicNumberIntroduction` 示例已删除，仅保留 `affixNumberStyle`）。词条等级罗马/阿拉伯显示由 `util/AffixNumberFormat` 处理（混合/全罗马/全阿拉伯）。
+23. **AddonConfig 配置格式**（`dev.anvilcraft.lib.v2.config`，`AddonConfig.java`，运行时经 `AnvilCraftDeerPlus.CONFIG` 读取）：`@Config(name=MOD_ID)` 类 + 字段 `@Comment("...")`；boolean 直接 `public boolean xxx = false;`；受限整数加 `@BoundedDiscrete(max=, min=)`；字符串 `public String xxx = "";`（模板自带的 `logDirtBlock`/`magicNumber`/`magicNumberIntroduction` 示例已删除，仅保留 `affixNumberStyle`）。词条等级罗马/阿拉伯显示由 `util/AffixNumberFormat` 处理（混合/全罗马/全阿拉伯）。
 19. **模型体积差异 = 格式**：Blockbench 紧凑单行 vs 展开多行（每个数组元素一行）可差近一倍；压成紧凑格式（数组内联、面单行）能缩小文件且 JSON 合法，注意**不能有尾逗号**。
 24. **`runData` 后 `build` 需强制重跑资源**：`./gradlew runData build` 增量时 `processResources` 可能不重新执行（configuration cache/增量指纹问题），jar 打包旧 `src/generated` 数据。改配方/语言后加 `--rerun-tasks` 或 `clean`，并核对 `build/resources/main` 内容（2026-08-17 实测）。
 25. **MixinExtras `@WrapOperation` 实例参数**：handler 捕获目标实例（第一个参数为目标实例类型）后，`original.call()` 必须把**实例作为第一参数**传回（如 `original.call(instance, 其他方法参数...)`），否则运行时报 `IncorrectArgumentCountException`（2026-08-18 实测，对照 AnvilCraft `EntityMixin.anvilcraft$fixFallingBlockEntity`）。
@@ -535,15 +557,14 @@ if (player.level().isClientSide && 主手 instanceof RingedAutumniumBroadswordIt
 
 ## 九、当前文件状态
 
-- 4 把刀模型：`src/main/resources/assets/anvilcraft_dearplus/models/item/ringed_autumnium_broadsword_{3,5,7,9}.json`（紧凑格式，`parent` 指向公共 display 父模型 `ringed_autumnium_broadsword_display.json`；2026-08-13 重构，消除重复 display，4 刀+父模型 50.6KB → 31.3KB）
+- 4 把刀模型：`src/main/resources/assets/anvilcraft_deerplus/models/item/ringed_autumnium_broadsword_{3,5,7,9}.json`（紧凑格式，`parent` 指向公共 display 父模型 `ringed_autumnium_broadsword_display.json`；2026-08-13 重构，消除重复 display，4 刀+父模型 50.6KB → 31.3KB）
 - 刀贴图：`textures/item/ringed_autumnium_broadsword.png`（32x32）
 - 飘升机：穿戴用 AnvilCraft 飘升机背包模型（`AutumniumIonocraftItem.getHumanoidArmorModel`）+ `textures/entity/equipment/autumnium_ionocraft.png`（64×32）；物品图标 `textures/item/autumnium_ionocraft.png`（16×16）；`getArmorTexture` 返回设备贴图
 - 新增 mixin：`AnvilMenuResultMixin`、`EnchantmentScreenMixin`
 - 修改 mixin：`AnvilMenuMixin`、`EnchantmentMenuMixin`、`PlayerMixin`、`GrindstoneMenuMixin` 等
 - 核心：`AddonComponents`、`AffixHelper`、`BladeAffixes`、`AddonTagHandler`、`AddonRecipeHandler`
-- 重锻面板：`block/ReforgingPanelBlock.java`、`block/entity/ReforgingPanelBlockEntity.java`、`inventory/ReforgingFilter(Data).java`、`inventory/ReforgingPanelMenu.java`、`client/gui/screen/ReforgingPanelScreen.java`、`init/ModBlockEntities.java`、`init/ModMenuTypes.java`
-- 重锻面板资源：`blockstates/reforging_panel.json`、`models/`、`textures/`、`assets/anvilcraft/ageratum/zh_cn|en_us/173_dearplus/`
-- ageratum 手册（2026-08-14 整理完整，`assets/anvilcraft/ageratum/zh_cn|en_us/173_dearplus/`）：`index.md`（总览）+ `000_alloy`（秋枫合金/合金块）+ `001_resonator` + `002_ionocraft` + `003_broadsword`（四档属性/锻造升级/真实横扫/亡灵特攻）+ `004_affixes`（词条）+ `005_reforging_panel`（重锻面板，会话 6 由 001 移至末章）
+- 重锻面板：代码、注册、生成数据与手册章节已于 2026-12-26 删除；保留 `assets/anvilcraft_deerplus/blockstates/reforging_panel.json`、`models/` 中面板模型、`textures/block/reforging_panel.png`、`textures/block/redstone_wire_line_*.png`、`textures/gui/button_cycle.png`
+- ageratum 手册（`assets/anvilcraft/ageratum/zh_cn|en_us/173_deerplus/`）：`index.md`（总览）+ `000_alloy`（秋枫合金/合金块）+ `001_resonator` + `002_ionocraft` + `003_broadsword`（四档属性/锻造升级/真实横扫/亡灵特攻）+ `004_affixes`（词条）+ `006_special_celestial_bodies`（特殊天体）；`005_reforging_panel` 已删除
 - 代码审查报告（2026-08-15）：`CODE_REVIEW_REPORT.md` 已于 2026-08-17 **删除**；拒绝项（决策不改）归档见 6.11
 
 ---
@@ -551,15 +572,15 @@ if (player.level().isClientSide && 主手 instanceof RingedAutumniumBroadswordIt
 ## 十、当前状态与待办
 
 - ✅ 核心功能全部实现并验证（编译/服务器/客户端启动通过）
-- ✅ 铁砧工艺依赖已更新至 `1.6.0+snapshot.2169`（AnvilLib 同步 `2.0.0+snapshot.511`，与内嵌版本匹配；workflow extra-mods/mods.toml versionRange 均已同步；2026-08-13→2144、08-16→2156、08-18→2169）
+- ✅ 铁砧工艺依赖已更新至 **1.6.0 正式版**（AnvilLib `2.0.1+snapshot.703`、NeoForge `21.1.238`；workflow extra-mods 改为 `anvilcraft:1.21.1-1.6.0`）；会话 14 已验证 javac 编译，Gradle 构建待网络正常环境执行
 - ✅ 4 把刀模型已应用，GUI 显示当前值：`rotation [0,20,0], translation [-0.7,-0.55,0], scale 0.65`
 - ✅ 已补充会话 `3eb0b138`（基础物品 + 重锻面板）全部需求至本交接文档
 - ✅ 4 把刀物品栏渲染已确认（2026-08-13）
-- ✅ 重锻面板重锻功能已复测正常（2026-08-13）
+- — 重锻面板重锻功能已复测正常（2026-08-13；该面板已于 2026-12-26 删除）
 - ✅ 飘升机模型已确认为正式（2026-08-13）：穿戴 = AnvilCraft 飘升机背包模型 + 自定义 64×32 贴图；物品 = 16×16 图标；已删除无用 `textures/models/armor/autumnium_ionocraft_layer_1.png`
 - ✅ 共振器/大环刀物品栏裁剪：已注册 `ItemSlotClipping`（2026-08-13，注册在 FMLClientSetupEvent，避免 unbound 异常）；大环刀 GUI 最终值 `rotation [0,20,0], translation [-2.05,-1.9,0], scale 0.7`
 - ✅ 秋枫共振器正式贴图已应用（2026-08-14）：`textures/item/autumnium_gear.png`（32×32），模型 `autumnium_resonator.json` 覆盖 `textures."1"` 引用之，模型结构保持共振器统一模型（parent `anvilcraft:item/ember_metal_resonator`）
-- ✅ 重锻面板可被铁砧锤拆下（2026-08-14）：`ReforgingPanelBlock` 实现 `IHammerRemovable`；拆下走 silk-touch 掉落自身，不保留 BE 筛选数据（与 AnvilCraft 接口方块一致）
+- — 重锻面板可被铁砧锤拆下（2026-08-14；该面板已于 2026-12-26 删除）
 - ✅ 大环刀「横扫之刃」联动（2026-08-14）：真实横扫伤害 = `直击×√(横扫之刃等级+1)` 向下取整，命中不受 flag2 限制；横扫之刃附魔可增强命中/挥空横扫
 - ✅ 大环刀对亡灵生物伤害翻倍（2026-08-14）：`AddonAffixEvents.onDamageUndead`，`LivingIncomingDamageEvent` 中目标为 `EntityTypeTags.UNDEAD` 且攻击者主手为大环刀（`instanceof RingedAutumniumBroadswordItem`，会话 6 由 ModTags 统一）且**近战**（`PLAYER_ATTACK`）时 `setAmount(amount*2)`
 - ✅ 逐鹿设定重构完成（2026-08-14）：`VYING` 带等级（上限 10）、稀有掉落概率 `P+(1-P)×L/10`（P=0 时 P×L）、罗马数字/MAX 显示、config 可选
@@ -573,4 +594,5 @@ if (player.level().isClientSide && 主手 instanceof RingedAutumniumBroadswordIt
 - ✅ 代码审查拒绝项归档（2026-08-17）：**2026-08-15（会话 6）已修 8 高 + 9 中 + 5 低**；其余 6 高 + 7 中**决策不改**（拒绝项，含理由归档见 6.11，审查报告 `CODE_REVIEW_REPORT.md` 已删除）
 - ✅ 1.2.0 锻星砧特殊天体完成（2026-08-17）：5 个隐藏天体（繁花/茂林/稻果/晶石/鼹鼠），含鼹鼠流体 bug 修复与资源调整，详见 6.12
 - ✅ 特殊天体 ageratum 手册（2026-08-20）：新增 `006_special_celestial_bodies.md`（中英），每星球含天体名称/砧子线索（谜语式不直接给参数）/种子物品（38 个全列）/天体概述
+- ✅ 会话 14 重构（2026-12-26）：名称/命名空间统一 `anvilcraft_deerplus`、删除重锻面板代码与手册（素材保留）、适配 AnvilCraft 1.6.0 正式版、格式对齐 PigsPlus；详见 6.16
 - ✅ 工作准则（2026-08-17）：**默认不构建 jar、不提交 git**，除非用户明确要求（构建/提交由用户自行处理）

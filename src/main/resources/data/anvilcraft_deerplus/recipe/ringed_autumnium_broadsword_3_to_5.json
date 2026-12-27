@@ -1,0 +1,18 @@
+{
+  "type": "anvilcraft_deerplus:autumnium_stamping",
+  "ingredients": [
+    {
+      "items": "anvilcraft_deerplus:ringed_autumnium_broadsword_3"
+    },
+    {
+      "items": "#anvilcraft_deerplus:is_broadsword_ring_component",
+      "count": 2
+    }
+  ],
+  "results": [
+    {
+      "id": "anvilcraft_deerplus:ringed_autumnium_broadsword_5"
+    }
+  ],
+  "target": "anvilcraft_deerplus:ringed_autumnium_broadsword_5"
+}

@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.anvilcraft.deerplus.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ItemEnchantabilityMixin",
+    "GrindstoneMenuMixin",
+    "EnchantmentMenuMixin",
+    "AnvilMenuMixin",
+    "AnvilMenuResultMixin",
+    "PlayerMixin",
+    "LivingEntitySweepMixin",
+    "ItemStackTooltipMixin",
+    "LootItemRandomChanceWithEnchantedBonusConditionVyingMixin"
+  ],
+  "client": [
+    "WheelLifecycleEventListenerMixin",
+    "EnchantmentScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}
