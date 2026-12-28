@@ -170,7 +170,7 @@ public class AddonRecipeHandler {
             "crystal_planet",
             "anvilcraft_deerplus:block/celestial_body/planet_crystal",
             true,
-            40, 14, 20, 15,
+            40, 13, 20, 15,
             true, Optional.of(LiquidCoverage.MEDIUM),
             2, 1, 23.5f,
             List.of(ResourceLocation.parse("anvilcraft_deerplus:autumnium_alloy_block"), mc("budding_amethyst"),

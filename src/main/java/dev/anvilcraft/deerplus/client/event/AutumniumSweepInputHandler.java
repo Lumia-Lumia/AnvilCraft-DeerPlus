@@ -21,6 +21,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *
  * <p>按住攻击键挖掘时，原版 {@code Minecraft.continueAttack} 会每刻重新触发该输入事件；
  * 这里以攻击键按下状态去重，每次按下只在首次事件判定并发包，避免横扫持续触发。</p>
+ *
+ * <p>挥空横扫同样消耗攻击冷却，防止连续点击绕过冷却。</p>
  */
 @EventBusSubscriber(modid = AnvilCraftDeerPlus.MOD_ID, value = Dist.CLIENT)
 public final class AutumniumSweepInputHandler {
@@ -42,6 +44,7 @@ public final class AutumniumSweepInputHandler {
         if (attackStrengthScale < 0.9F) return;
         if (minecraft.hitResult == null || minecraft.hitResult.getType() == HitResult.Type.ENTITY) return;
         PacketDistributor.sendToServer(new AutumniumSwingPacket(attackStrengthScale));
+        player.resetAttackStrengthTicker();
     }
 
     @SubscribeEvent

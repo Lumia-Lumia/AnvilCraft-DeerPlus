@@ -31,17 +31,19 @@ public final class TrueSweepHelper {
 
     /**
      * 攻击挥空（左键空气/方块）时，在玩家面前触发一次真实横扫。
-     * 攻击蓄力由客户端在按键时判定并随包携带；服务端用该值校验满蓄力并计算横扫伤害。
+     * 攻击蓄力由客户端在按键时判定并随包携带；服务端额外校验自身攻击冷却，结算后消耗冷却。
      */
     public static void sweepOnMiss(Player player, float attackStrengthScale) {
         if (player.level().isClientSide) return;
         if (!(player.getMainHandItem().getItem() instanceof RingedAutumniumBroadswordItem)) return;
         if (!Float.isFinite(attackStrengthScale) || attackStrengthScale < 0.9F) return;
+        if (player.getAttackStrengthScale(0.5F) < 0.9F) return;
 
         DamageSource source = player.damageSources().playerAttack(player);
         Vec3 look = player.getLookAngle();
         Vec3 center = player.getEyePosition().add(look.x * 1.5, look.y * 1.5, look.z * 1.5);
         sweepAround(player, new AABB(center, center).inflate(2.5, 1.0, 2.5), source, attackStrengthScale, null);
+        player.resetAttackStrengthTicker();
     }
 
     /**

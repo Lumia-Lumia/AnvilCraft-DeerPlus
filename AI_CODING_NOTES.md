@@ -397,8 +397,10 @@
 | 繁花 | `flower_planet` | 32/14/20/16 | ✅/中 | 2/2/0° | 16 种花 | 16 染料 / 水 / 29 生物 + 蜂蜜 |
 | 茂林 | `forest_planet` | 32/14/20/16 | ✅/中 | 2/2/0° | 8 树苗 | 煤炭块/木炭/泥巴/树脂/硬化树脂/钻石 / 水 / 27 生物 |
 | 稻果 | `fruit_planet` | 32/14/20/16 | ✅/中 | 2/2/0° | 9 作物 | 煤炭块/木棍/面粉/缠根泥土/面包/烤马铃薯/爆裂紫颂果/经验宝石块 / 水 / 31 生物 |
-| 晶石 | `crystal_planet` | 40/14/20/15 | ✅/中 | 2/1/23.5° | 合金块/紫水晶母岩/远古海礁/潮涌核心 | 11 矿产 / 水+细雪 / 无 |
+| 晶石 | `crystal_planet` | 40/13/20/15 | ✅/中 | 2/1/23.5° | 合金块/紫水晶母岩/远古海礁/潮涌核心 | 11 矿产 / 水+细雪 / 无 |
 | 鼹鼠 | `mole_of_moles` | 35/5/1/5 | ❌/低 | 0/4/30° | 成书 | 5 矿产 / **原油+原始物质** / 无 |
+
+> 2026-12-28 修正：issue #7 的原始需求中晶石星球空间为 **13**；初版误写为 14，issue #56 已指出。现已改为 13。
 
 **实现**：
 - `AddonRecipeHandler` 新增 `initSpecialCelestialBodies` + `saveSpecialCelestialBody`，模仿本体 `SpecialCelestialBodyRecipeLoader`（`provider.accept(id, recipe, advancement)` + `RecipeUnlockedTrigger` 配方成就）；配方 id = `anvilcraft_deerplus:special_celestial_body/{name}`
