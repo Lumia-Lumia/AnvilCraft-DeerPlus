@@ -30,7 +30,7 @@ public class AddonLangHandler {
         provider.add("item.anvilcraft_deerplus.autumnium_resonator.desc",
             "Compatible with all tool types. Hold right-click to resonate-mine most blocks. Cannot switch tool types");
         provider.add("item.anvilcraft_deerplus.autumnium_ionocraft.desc",
-            "Grants creative flight when worn\nConsumes durability over time, like an elytra");
+            "Grants creative flight when worn\nConsumes durability over time");
         provider.add("item.anvilcraft_deerplus.ringed_autumnium_broadsword_3.desc",
             "A Chinese greatsword with the True Sweep property");
         provider.add("item.anvilcraft_deerplus.ringed_autumnium_broadsword_5.desc",
