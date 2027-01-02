@@ -14,7 +14,7 @@ import net.minecraft.world.item.ToolMaterial;
  * 挖掘等级为铁，不可用任何材料在铁砧/工作台中修复。</p>
  */
 public final class AddonTiers {
-    private static final TagKey<Item> NO_REPAIR_ITEMS = TagKey.create(
+    public static final TagKey<Item> NO_REPAIR_ITEMS = TagKey.create(
         Registries.ITEM, AnvilCraftDeerPlus.of("empty_repair_items")
     );
 

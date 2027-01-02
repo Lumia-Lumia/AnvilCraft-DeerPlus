@@ -1,6 +1,7 @@
 package dev.anvilcraft.deerplus.data.tag;
 
 import dev.anvilcraft.deerplus.init.AddonItems;
+import dev.anvilcraft.deerplus.init.AddonTiers;
 import dev.anvilcraft.deerplus.init.ModTags;
 import dev.anvilcraft.lib.v2.registrum.providers.RegistrumItemTagsProvider;
 import net.minecraft.tags.ItemTags;
@@ -34,5 +35,8 @@ public class AddonTagHandler {
             .add(Items.IRON_NUGGET)
             .add(Items.GOLD_NUGGET)
             .add(Items.COPPER_NUGGET);
+
+        // 空修复标签：确保 26.4.1 DataComponentInitializers 校验 ToolMaterial.repairItems() 时标签存在
+        provider.tag(AddonTiers.NO_REPAIR_ITEMS);
     }
 }
