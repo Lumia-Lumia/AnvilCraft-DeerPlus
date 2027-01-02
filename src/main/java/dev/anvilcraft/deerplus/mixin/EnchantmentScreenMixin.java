@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(EnchantmentScreen.class)
 public abstract class EnchantmentScreenMixin {
     @Redirect(
-        method = "renderBg",
+        method = "extractBackground",
         at = @At(value = "FIELD", target = "Lnet/minecraft/client/player/LocalPlayer;experienceLevel:I")
     )
     private int vyingLitButtons(LocalPlayer player) {

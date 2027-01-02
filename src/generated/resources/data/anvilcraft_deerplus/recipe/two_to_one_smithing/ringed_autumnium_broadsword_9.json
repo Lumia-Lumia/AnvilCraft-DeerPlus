@@ -35,7 +35,9 @@
       ]
     }
   ],
-  "result": "anvilcraft_deerplus:ringed_autumnium_broadsword_9",
+  "result": {
+    "id": "anvilcraft_deerplus:ringed_autumnium_broadsword_9"
+  },
   "template": {
     "items": "anvilcraft:two_to_one_smithing_template"
   }

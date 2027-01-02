@@ -1,21 +1,24 @@
 package dev.anvilcraft.deerplus.item;
 
-import com.mojang.datafixers.util.Unit;
 import dev.anvilcraft.deerplus.init.AddonComponents;
 import dev.anvilcraft.deerplus.init.AddonTiers;
 import dev.anvilcraft.deerplus.item.property.component.AffixHelper;
-import dev.dubhe.anvilcraft.item.ResonatorItem;
+import dev.dubhe.anvilcraft.item.tool.ResonatorItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.Tool;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * 秋枫共振器。
@@ -34,44 +37,36 @@ public class AutumniumResonatorItem extends ResonatorItem {
     public AutumniumResonatorItem(Properties properties) {
         super(
             AddonTiers.AUTUMNIUM,
-            properties
-                .attributes(ResonatorItem.createAttributes(AddonTiers.AUTUMNIUM, BASE_ATTACK_DAMAGE, -2.8f))
-                .component(AddonComponents.TRANQUIL, Unit.INSTANCE)
+            BASE_ATTACK_DAMAGE,
+            -2.8f,
+            properties.component(AddonComponents.TRANQUIL, Unit.INSTANCE)
         );
     }
 
     @Override
-    protected double getBaseAttackDamage() {
-        return BASE_ATTACK_DAMAGE;
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
+        AffixHelper.absorbEnchantments(stack);
     }
 
     @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return !AffixHelper.hasTranquil(stack) && super.isEnchantable(stack);
-    }
-
-    @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        super.inventoryTick(stack, level, entity, slotId, isSelected);
-        if (!level.isClientSide) {
-            AffixHelper.absorbEnchantments(stack);
-        }
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+    public void appendItemTooltip(
+        ItemStack stack,
+        Item.TooltipContext context,
+        TooltipDisplay tooltipDisplay,
+        Consumer<Component> tooltipAdder,
+        TooltipFlag flag
+    ) {
         // 秋枫共振器无法切换工具类型，跳过 ResonatorItem 的通用「切换模式」提示。
         // 物品描述由 AddonTooltipEventListener 基于 .desc 翻译键统一添加。
     }
 
     @Override
     public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
-        // 挖掘等级铁：需匹配对应工具类型规则（斧/锄/镐/锹），且方块不超出铁等级。
-        // ResonatorItem 未覆写此方法，默认仅按 Tool 组件判断，会误把黑曜石/远古残骸等判为可收获。
         Tool tool = stack.get(DataComponents.TOOL);
         if (tool == null || !tool.isCorrectForDrops(state)) {
             return false;
         }
-        return !state.is(this.getTier().getIncorrectBlocksForDrops());
+        return !state.is(this.getMaterial().incorrectBlocksForDrops());
     }
 }

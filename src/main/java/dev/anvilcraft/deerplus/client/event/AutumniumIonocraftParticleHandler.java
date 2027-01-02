@@ -64,7 +64,7 @@ public class AutumniumIonocraftParticleHandler {
                 : SYNCED_FLYING_PLAYERS.contains(player.getId());
             if (!flying) continue;
 
-            spawnExhaustParticles(level, player, level.random);
+            spawnExhaustParticles(level, player, level.getRandom());
         }
     }
 
@@ -88,7 +88,7 @@ public class AutumniumIonocraftParticleHandler {
             double velY = -0.3 - random.nextFloat() * 0.3;
             double velZ = random.nextGaussian() * 0.02;
 
-            level.addParticle(
+            level.addAlwaysVisibleParticle(
                 ModParticles.IONOCRAFT_BACKPACK_EXHAUST.get(),
                 true,
                 worldX + random.nextGaussian() * 0.08,

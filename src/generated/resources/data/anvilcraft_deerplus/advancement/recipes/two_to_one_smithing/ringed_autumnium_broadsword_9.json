@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft:two_to_one_smithing/ringed_autumnium_broadsword_9"
+        "recipe": "anvilcraft_deerplus:two_to_one_smithing/ringed_autumnium_broadsword_9"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -15,7 +15,7 @@
   ],
   "rewards": {
     "recipes": [
-      "anvilcraft:two_to_one_smithing/ringed_autumnium_broadsword_9"
+      "anvilcraft_deerplus:two_to_one_smithing/ringed_autumnium_broadsword_9"
     ]
   }
 }

@@ -1,0 +1,10 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "anvilcraft_deerplus:autumnium_ionocraft",
+        "use_player_texture": false
+      }
+    ]
+  }
+}

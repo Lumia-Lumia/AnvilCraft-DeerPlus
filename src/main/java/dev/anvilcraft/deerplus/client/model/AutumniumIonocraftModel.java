@@ -1,7 +1,5 @@
 package dev.anvilcraft.deerplus.client.model;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.anvilcraft.deerplus.AnvilCraftDeerPlus;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -12,7 +10,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 
 /**
  * 1.6.0 之前的 AnvilCraft 飘升机背包模型（64×32）。
@@ -20,20 +18,20 @@ import net.minecraft.world.entity.LivingEntity;
  * <p>1.6.0 更换了飘升机背包的模型与 UV，而秋枫飘升翼的贴图仍按旧版布局绘制，
  * 因此这里保留旧版几何。几何数据取自 AnvilCraft 旧版 {@code IonocraftBackpackModel}。</p>
  */
-public class AutumniumIonocraftModel extends HumanoidModel<LivingEntity> {
+public class AutumniumIonocraftModel extends HumanoidModel<HumanoidRenderState> {
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(
         AnvilCraftDeerPlus.of("autumnium_ionocraft"), "main"
     );
 
     public AutumniumIonocraftModel(ModelPart root) {
         super(root);
-    }
-
-    @Override
-    public void renderToBuffer(
-        PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color
-    ) {
-        this.body.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+        this.head.visible = false;
+        this.hat.visible = false;
+        this.rightArm.visible = false;
+        this.leftArm.visible = false;
+        this.rightLeg.visible = false;
+        this.leftLeg.visible = false;
+        this.body.visible = true;
     }
 
     public static LayerDefinition createBodyLayer() {

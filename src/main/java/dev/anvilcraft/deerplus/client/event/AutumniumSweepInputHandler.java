@@ -11,7 +11,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * 真实横扫（挥空/点方块）客户端输入处理。
@@ -43,7 +43,7 @@ public final class AutumniumSweepInputHandler {
         float attackStrengthScale = player.getAttackStrengthScale(0.5F);
         if (attackStrengthScale < 0.9F) return;
         if (minecraft.hitResult == null || minecraft.hitResult.getType() == HitResult.Type.ENTITY) return;
-        PacketDistributor.sendToServer(new AutumniumSwingPacket(attackStrengthScale));
+        ClientPacketDistributor.sendToServer(new AutumniumSwingPacket(attackStrengthScale));
         player.resetAttackStrengthTicker();
     }
 

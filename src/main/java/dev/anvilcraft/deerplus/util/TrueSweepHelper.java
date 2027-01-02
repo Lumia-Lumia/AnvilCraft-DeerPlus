@@ -2,6 +2,7 @@ package dev.anvilcraft.deerplus.util;
 
 import dev.anvilcraft.deerplus.item.RingedAutumniumBroadswordItem;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -21,6 +22,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 秋枫大环刀真实横扫的共享工具。
@@ -29,12 +31,8 @@ public final class TrueSweepHelper {
     private TrueSweepHelper() {
     }
 
-    /**
-     * 攻击挥空（左键空气/方块）时，在玩家面前触发一次真实横扫。
-     * 攻击蓄力由客户端在按键时判定并随包携带；服务端额外校验自身攻击冷却，结算后消耗冷却。
-     */
     public static void sweepOnMiss(Player player, float attackStrengthScale) {
-        if (player.level().isClientSide) return;
+        if (player.level().isClientSide()) return;
         if (!(player.getMainHandItem().getItem() instanceof RingedAutumniumBroadswordItem)) return;
         if (!Float.isFinite(attackStrengthScale) || attackStrengthScale < 0.9F) return;
         if (player.getAttackStrengthScale(0.5F) < 0.9F) return;
@@ -46,13 +44,8 @@ public final class TrueSweepHelper {
         player.resetAttackStrengthTicker();
     }
 
-    /**
-     * 对区域内的实体逐一计算该目标的横扫伤害并结算：
-     * 先按该目标复算直击效果（蓄力缩放、目标专属附魔、武器加伤、暴击），
-     * 再乘以 √(横扫之刃等级 + 1) 并向下取整；无横扫之刃时即为直击伤害。
-     */
     public static void sweepAround(
-        Player self, AABB area, DamageSource source, float attackStrengthScale, Entity exclude
+        Player self, AABB area, DamageSource source, float attackStrengthScale, @Nullable Entity exclude
     ) {
         int sweepLevel = getSweepingEdgeLevel(self);
         for (LivingEntity living : self.level().getEntitiesOfClass(LivingEntity.class, area)) {
@@ -67,7 +60,7 @@ public final class TrueSweepHelper {
                     Mth.sin(self.getYRot() * (float) (Math.PI / 180.0)),
                     -Mth.cos(self.getYRot() * (float) (Math.PI / 180.0))
                 );
-                living.hurt(source, damage);
+                living.hurtOrSimulate(source, damage);
                 if (self.level() instanceof ServerLevel serverLevel) {
                     EnchantmentHelper.doPostAttackEffects(serverLevel, living, source);
                 }
@@ -76,20 +69,27 @@ public final class TrueSweepHelper {
         self.level().playSound(
             null, self.getX(), self.getY(), self.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, self.getSoundSource(), 1.0F, 1.0F
         );
-        self.sweepAttack();
+        if (self.level() instanceof ServerLevel serverLevel) {
+            double dx = -Mth.sin(self.getYRot() * (float) (Math.PI / 180.0));
+            double dz = Mth.cos(self.getYRot() * (float) (Math.PI / 180.0));
+            serverLevel.sendParticles(
+                ParticleTypes.SWEEP_ATTACK,
+                self.getX() + dx,
+                self.getY(0.5),
+                self.getZ() + dz,
+                0, dx, 0.0, dz, 0.0
+            );
+        }
     }
 
-    /**
-     * 给命中链路中已算好的直击目标伤害套用横扫之刃倍率。
-     */
     public static float applySweepingEdge(Player self, float directDamage) {
         return applySweepingEdge(directDamage, getSweepingEdgeLevel(self));
     }
 
     private static int getSweepingEdgeLevel(Player self) {
         Holder<Enchantment> sweepingEdge = self.level().registryAccess()
-            .registryOrThrow(Registries.ENCHANTMENT)
-            .getHolderOrThrow(Enchantments.SWEEPING_EDGE);
+            .lookupOrThrow(Registries.ENCHANTMENT)
+            .getOrThrow(Enchantments.SWEEPING_EDGE);
         return self.getMainHandItem().getEnchantmentLevel(sweepingEdge);
     }
 
@@ -107,10 +107,6 @@ public final class TrueSweepHelper {
         return applySweepingEdge(directDamage, sweepLevel);
     }
 
-    /**
-     * 复算「该目标作为直击目标」时的直击伤害，口径对齐 {@code Player.attack}：
-     * 目标专属附魔加伤按蓄力缩放，再叠加武器加伤与暴击。
-     */
     private static float getDirectDamage(
         Player self, LivingEntity target, DamageSource source, float attackStrengthScale
     ) {

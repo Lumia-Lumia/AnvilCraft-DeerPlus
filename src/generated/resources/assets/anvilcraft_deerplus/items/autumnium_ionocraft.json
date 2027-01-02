@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "anvilcraft_deerplus:item/autumnium_ionocraft"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "anvilcraft_deerplus:item/autumnium_ionocraft_broken"
+    },
+    "property": "minecraft:broken"
+  }
+}

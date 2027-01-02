@@ -2,26 +2,21 @@ repositories {
     mavenLocal()
     exclusiveContent {
         forRepositories(
-                mavenCentral(),
-                maven { // Anvil Lib
+                maven { // Anvil Lib / AnvilCraft / Ageratum
                     name = "Cjsah Maven"
-                    url = "https://server.cjsah.net:1002/maven/"
+                    url = "https://server.cjsah.net:1002/maven/releases/"
                     content {
                         includeGroup "dev.anvilcraft.lib"
+                        includeGroup "dev.anvilcraft.resource"
                         includeGroup "dev.dubhe"
                     }
-                }
+                },
+                mavenCentral()
         )
         filter {
             includeGroup "dev.anvilcraft.lib"
+            includeGroup "dev.anvilcraft.resource"
             includeGroup "dev.dubhe"
-        }
-    }
-    maven { // Registrate Fork
-        name = "Ithundxr Maven"
-        url = "https://maven.ithundxr.dev/snapshots"
-        content {
-            includeGroup "com.tterrag.registrate"
         }
     }
     maven { // JEI
@@ -29,6 +24,7 @@ repositories {
         url = "https://maven.blamejared.com"
         content {
             includeGroup "mezz.jei"
+            includeGroup "net.mezzdev.config"
         }
     }
 }

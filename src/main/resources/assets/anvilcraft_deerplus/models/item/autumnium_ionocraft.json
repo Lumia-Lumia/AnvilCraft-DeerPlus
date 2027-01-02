@@ -2,13 +2,5 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "anvilcraft_deerplus:item/autumnium_ionocraft"
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "broken": 1
-      },
-      "model": "anvilcraft_deerplus:item/autumnium_ionocraft_broken"
-    }
-  ]
+  }
 }
