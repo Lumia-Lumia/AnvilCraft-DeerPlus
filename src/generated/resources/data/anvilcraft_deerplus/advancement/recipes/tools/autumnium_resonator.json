@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_deerplus:autumnium_resonator"
+        "recipes": "anvilcraft_deerplus:autumnium_resonator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

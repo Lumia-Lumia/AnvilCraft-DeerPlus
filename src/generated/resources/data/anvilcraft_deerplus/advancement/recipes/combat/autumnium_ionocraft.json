@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_deerplus:autumnium_ionocraft"
+        "recipes": "anvilcraft_deerplus:autumnium_ionocraft"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

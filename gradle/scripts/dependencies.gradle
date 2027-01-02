@@ -1,4 +1,6 @@
 dependencies {
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+
     // Anvil Lib
     implementation(libs.anvillib)
     interfaceInjectionData(libs.anvillibRecipe)

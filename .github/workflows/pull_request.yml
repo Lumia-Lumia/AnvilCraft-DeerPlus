@@ -29,9 +29,9 @@ jobs:
           properties: 'mod_id mod_name java_version'
 
       - name: Setup Java ${{ steps.properties.outputs.java_version }}
-        uses: actions/setup-java@v3.6.0
+        uses: actions/setup-java@v4
         with:
-          distribution: zulu
+          distribution: temurin
           java-version: ${{ steps.properties.outputs.java_version }}
 
       - name: make gradle wrapper executable
@@ -55,9 +55,3 @@ jobs:
         with:
           name: "${{ steps.properties.outputs.mod_name }} ${{ steps.version.outputs.version }}"
           path: build/libs/${{ steps.properties.outputs.mod_id }}-neoforge-${{ steps.version.outputs.version }}.jar
-
-      - name: gametest
-        uses: Anvil-Dev/dedicated-server-launch-test@1.21.1-neoforge
-        with:
-          mod: build/libs/${{ steps.properties.outputs.mod_id }}-neoforge-${{ steps.version.outputs.version }}.jar
-          extra-mods: anvilcraft:1.21.1-1.6.0

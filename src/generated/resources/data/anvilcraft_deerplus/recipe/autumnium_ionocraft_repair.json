@@ -1,16 +1,10 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
-    {
-      "item": "anvilcraft_deerplus:autumnium_ionocraft"
-    },
-    {
-      "item": "anvilcraft_deerplus:autumnium_alloy_block"
-    }
+    "anvilcraft_deerplus:autumnium_ionocraft",
+    "anvilcraft_deerplus:autumnium_alloy_block"
   ],
   "result": {
-    "count": 1,
     "id": "anvilcraft_deerplus:autumnium_ionocraft"
   }
 }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_deerplus:special_celestial_body/forest_planet"
+        "recipes": "anvilcraft_deerplus:special_celestial_body/forest_planet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

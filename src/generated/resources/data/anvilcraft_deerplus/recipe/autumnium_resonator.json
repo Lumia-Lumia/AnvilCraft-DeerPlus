@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "A": {
-      "item": "anvilcraft_deerplus:autumnium_alloy"
-    },
-    "B": {
-      "item": "anvilcraft_deerplus:autumnium_alloy_block"
-    },
-    "C": {
-      "item": "minecraft:lightning_rod"
-    }
+    "A": "anvilcraft_deerplus:autumnium_alloy",
+    "B": "anvilcraft_deerplus:autumnium_alloy_block",
+    "C": "minecraft:lightning_rod"
   },
   "pattern": [
     "AB ",
@@ -18,7 +12,6 @@
     " A "
   ],
   "result": {
-    "count": 1,
     "id": "anvilcraft_deerplus:autumnium_resonator"
   }
 }

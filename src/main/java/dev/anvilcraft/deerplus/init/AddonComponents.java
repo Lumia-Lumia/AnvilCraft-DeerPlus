@@ -1,6 +1,6 @@
 package dev.anvilcraft.deerplus.init;
 
-import com.mojang.datafixers.util.Unit;
+import net.minecraft.util.Unit;
 import com.mojang.serialization.Codec;
 import dev.anvilcraft.deerplus.AnvilCraftDeerPlus;
 import dev.anvilcraft.deerplus.item.property.component.BladeAffixes;
@@ -60,7 +60,7 @@ public class AddonComponents {
     private static DataComponentType<Unit> registerEmpty(String name) {
         return register(
             name,
-            b -> b.persistent(Codec.EMPTY.codec()).networkSynchronized(StreamCodec.unit(Unit.INSTANCE))
+            b -> b.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE))
         );
     }
 

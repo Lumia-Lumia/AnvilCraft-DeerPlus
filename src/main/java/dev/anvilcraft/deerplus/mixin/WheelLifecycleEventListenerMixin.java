@@ -1,7 +1,7 @@
 package dev.anvilcraft.deerplus.mixin;
 
 import dev.anvilcraft.deerplus.item.AutumniumResonatorItem;
-import dev.dubhe.anvilcraft.item.ResonatorItem;
+import dev.dubhe.anvilcraft.item.tool.ResonatorItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
