@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.anvilcraft.deerplus.init.AddonComponents;
 import dev.anvilcraft.deerplus.init.ModCustomDataComponents;
-import dev.dubhe.anvilcraft.init.item.ModItems;
 import dev.anvilcraft.deerplus.item.property.component.BladeAffixes;
 import dev.dubhe.anvilcraft.api.recipe.data.ICustomDataComponent;
 import dev.dubhe.anvilcraft.api.recipe.result.ResultContext;
@@ -56,7 +55,7 @@ public class BladeAffixesData implements ICustomDataComponent<BladeAffixes> {
         ItemStack stack = ctx.getInput(this.input);
         if (stack.is(Items.IRON_NUGGET)) {
             return new BladeAffixes(1, 0, 0);
-        } else if (stack.is(ModItems.COPPER_NUGGET.get())) {
+        } else if (stack.is(Items.COPPER_NUGGET)) {
             return new BladeAffixes(0, 1, 0);
         } else if (stack.is(Items.GOLD_NUGGET)) {
             return new BladeAffixes(0, 0, 1);

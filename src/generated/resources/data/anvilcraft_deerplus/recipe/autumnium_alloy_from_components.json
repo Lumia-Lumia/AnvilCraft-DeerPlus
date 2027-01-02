@@ -2,18 +2,11 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:copper_ingot"
-    },
-    {
-      "item": "minecraft:terracotta"
-    },
-    {
-      "tag": "anvilcraft_deerplus:is_autumnium_component"
-    }
+    "minecraft:copper_ingot",
+    "minecraft:terracotta",
+    "#anvilcraft_deerplus:is_autumnium_component"
   ],
   "result": {
-    "count": 1,
     "id": "anvilcraft_deerplus:autumnium_alloy"
   }
 }

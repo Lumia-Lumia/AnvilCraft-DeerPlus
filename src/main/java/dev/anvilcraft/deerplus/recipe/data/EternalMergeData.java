@@ -35,7 +35,7 @@ public class EternalMergeData implements ICustomDataComponent<Eternal> {
 
     @Override
     public Eternal make(ResultContext ctx) {
-        return Eternal.INSTANCE;
+        return Eternal.DEFAULT;
     }
 
     @Override

@@ -1,17 +1,20 @@
 package dev.anvilcraft.deerplus.init;
 
-import com.mojang.datafixers.util.Unit;
 import dev.anvilcraft.deerplus.AnvilCraftDeerPlus;
 import dev.anvilcraft.deerplus.item.AutumniumIonocraftItem;
 import dev.anvilcraft.deerplus.item.AutumniumResonatorItem;
 import dev.anvilcraft.deerplus.item.RingedAutumniumBroadswordItem;
 import dev.anvilcraft.deerplus.item.property.component.BladeAffixes;
-import dev.anvilcraft.lib.v2.registrum.providers.RegistrumRecipeProvider;
 import dev.anvilcraft.lib.v2.registrum.util.entry.ItemEntry;
 import dev.dubhe.anvilcraft.init.block.ModBlocks;
+import net.minecraft.client.data.models.model.ItemModelUtils;
+import net.minecraft.client.renderer.item.properties.conditional.Broken;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
@@ -30,11 +33,10 @@ public class AddonItems {
     public static final ItemEntry<AutumniumResonatorItem> AUTUMNIUM_RESONATOR = REGISTRUM
         .item("autumnium_resonator", AutumniumResonatorItem::new)
         .lang("Autumnium Resonator")
-        // 临时外观：复用铁砧工艺余烬共振器，禁用自动生成的模型
-        .model((ctx, prov) -> {})
+        .model(() -> (ctx, prov) -> prov.createWithExistingModel(ctx.get(), prov.modLoc("item/" + ctx.getName())))
         .recipe((ctx, prov) -> {
             // 秋枫合金，秋枫合金块，空 / 空，避雷针，空 / 空，秋枫合金，空
-            ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ctx.getEntry())
+            ShapedRecipeBuilder.shaped(prov.getItems(), RecipeCategory.TOOLS, ctx.getEntry())
                 .pattern("AB ")
                 .pattern(" C ")
                 .pattern(" A ")
@@ -42,27 +44,33 @@ public class AddonItems {
                 .define('B', AddonBlocks.AUTUMNIUM_ALLOY_BLOCK.get())
                 .define('C', Items.LIGHTNING_ROD)
                 .unlockedBy("has_autumnium_alloy",
-                    RegistrumRecipeProvider.has(AddonItems.AUTUMNIUM_ALLOY.get()))
+                    prov.has(AddonItems.AUTUMNIUM_ALLOY.get()))
                 .save(prov);
 
             // 工作台 + 1 个秋枫合金块 → 满耐久（无序配方）
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ctx.getEntry())
+            ShapelessRecipeBuilder.shapeless(prov.getItems(), RecipeCategory.MISC, ctx.getEntry())
                 .requires(ctx.getEntry())
                 .requires(AddonBlocks.AUTUMNIUM_ALLOY_BLOCK.get())
                 .unlockedBy("has_autumnium_resonator",
-                    RegistrumRecipeProvider.has(ctx.getEntry()))
-                .save(prov, AnvilCraftDeerPlus.of("autumnium_resonator_repair"));
+                    prov.has(ctx.getEntry()))
+                .save(prov, ResourceKey.create(Registries.RECIPE, AnvilCraftDeerPlus.of("autumnium_resonator_repair")));
         })
         .register();
 
     public static final ItemEntry<AutumniumIonocraftItem> AUTUMNIUM_GLIDER = REGISTRUM
         .item("autumnium_ionocraft", AutumniumIonocraftItem::new)
         .lang("Autumnium Ionocraft Backpack")
-        // 使用内嵌旧版飘升机背包模型，禁用自动生成的物品模型
-        .model((ctx, prov) -> {})
+        .model(() -> (ctx, prov) -> prov.itemModelOutput.accept(
+            ctx.get(),
+            ItemModelUtils.conditional(
+                new Broken(),
+                ItemModelUtils.plainModel(prov.modLoc("item/autumnium_ionocraft_broken")),
+                ItemModelUtils.plainModel(prov.modLoc("item/autumnium_ionocraft"))
+            )
+        ))
         .recipe((ctx, prov) -> {
             // 羽毛，秋枫合金块，羽毛 / 羽毛，秋枫合金块，羽毛 / 铜压力板，皮革外套，铜压力板
-            ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ctx.getEntry())
+            ShapedRecipeBuilder.shaped(prov.getItems(), RecipeCategory.COMBAT, ctx.getEntry())
                 .pattern("ABA")
                 .pattern("ABA")
                 .pattern("CDC")
@@ -71,16 +79,16 @@ public class AddonItems {
                 .define('C', ModBlocks.COPPER_PRESSURE_PLATE.get())
                 .define('D', Items.LEATHER_CHESTPLATE)
                 .unlockedBy("has_autumnium_alloy_block",
-                    RegistrumRecipeProvider.has(AddonBlocks.AUTUMNIUM_ALLOY_BLOCK.get()))
+                    prov.has(AddonBlocks.AUTUMNIUM_ALLOY_BLOCK.get()))
                 .save(prov);
 
             // 工作台 + 1 个秋枫合金块 → 满耐久（无序配方）
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ctx.getEntry())
+            ShapelessRecipeBuilder.shapeless(prov.getItems(), RecipeCategory.MISC, ctx.getEntry())
                 .requires(ctx.getEntry())
                 .requires(AddonBlocks.AUTUMNIUM_ALLOY_BLOCK.get())
                 .unlockedBy("has_autumnium_ionocraft",
-                    RegistrumRecipeProvider.has(ctx.getEntry()))
-                .save(prov, AnvilCraftDeerPlus.of("autumnium_ionocraft_repair"));
+                    prov.has(ctx.getEntry()))
+                .save(prov, ResourceKey.create(Registries.RECIPE, AnvilCraftDeerPlus.of("autumnium_ionocraft_repair")));
         })
         .register();
 
@@ -97,12 +105,6 @@ public class AddonItems {
     public static final ItemEntry<RingedAutumniumBroadswordItem> AUTUMNIUM_RING_BLADE_9 =
         ringBlade("ringed_autumnium_broadsword_9", "9-Ringed Autumnium Broadsword", 1999, 12, 2.0f, true, new BladeAffixes(3, 3, 3));
 
-    /**
-     * 注册一把秋枫大环刀。
-     *
-     * @param vying   是否为九环刀（持「逐鹿」而非「偏安」）
-     * @param affixes 默认词条（破竹/枭首/豪夺等级）
-     */
     private static ItemEntry<RingedAutumniumBroadswordItem> ringBlade(
         String name, String lang, int durability, int attackDamage, float attackSpeed, boolean vying, BladeAffixes affixes
     ) {
@@ -111,23 +113,19 @@ public class AddonItems {
                 Item.Properties props = p.durability(durability);
                 props.component(AddonComponents.BLADE_AFFIXES, affixes);
                 if (vying) {
-                    // 逐鹿：初始等级 1，免除经验消耗，随等级提升稀有掉落概率；可在二合一锻造中升级
                     props.component(AddonComponents.VYING, 1);
                 } else {
                     props.component(AddonComponents.TRANQUIL, Unit.INSTANCE);
                 }
                 return new RingedAutumniumBroadswordItem(
                     AddonTiers.AUTUMNIUM,
-                    // SwordItem 实际攻击 = 1 + modifier + tierBonus，故 modifier = attackDamage - 1 - tierBonus，
-                    // 使实际攻击恰好等于传入的 attackDamage 参数（6/7/8/12）
-                    attackDamage - 1 - (int) AddonTiers.AUTUMNIUM.getAttackDamageBonus(),
+                    attackDamage - 1 - (int) AddonTiers.AUTUMNIUM.attackDamageBonus(),
                     attackSpeed - 4.0f,
                     props
                 );
             })
             .lang(lang)
-            // 临时外观：复用铁砧工艺余烬金属剑，禁用自动生成的模型
-            .model((ctx, prov) -> {})
+            .model(() -> (ctx, prov) -> prov.createWithExistingModel(ctx.get(), prov.modLoc("item/" + ctx.getName())))
             .register();
     }
 

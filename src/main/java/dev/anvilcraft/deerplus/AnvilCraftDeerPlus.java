@@ -10,14 +10,16 @@ import dev.anvilcraft.deerplus.init.AddonOutcomeTypes;
 import dev.anvilcraft.deerplus.init.AddonRecipeTypes;
 import dev.anvilcraft.deerplus.init.ModCustomDataComponents;
 import dev.anvilcraft.deerplus.init.ModRecipeSerializers;
+import dev.anvilcraft.deerplus.network.AutumniumIonocraftFlyingPacket;
+import dev.anvilcraft.deerplus.network.AutumniumSwingPacket;
 import dev.anvilcraft.lib.v2.config.ConfigManager;
-import dev.anvilcraft.lib.v2.network.register.NetworkRegistrar;
 import dev.anvilcraft.lib.v2.registrum.Registrum;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import org.slf4j.Logger;
 
 @Mod(AnvilCraftDeerPlus.MOD_ID)
@@ -41,10 +43,19 @@ public class AnvilCraftDeerPlus {
     }
 
     private void registerPayloadHandlers(RegisterPayloadHandlersEvent event) {
-        NetworkRegistrar.register(event.registrar(MOD_ID), MOD_ID);
+        PayloadRegistrar registrar = event.registrar(MOD_ID);
+        registrar.playToServer(
+            AutumniumSwingPacket.TYPE,
+            AutumniumSwingPacket.STREAM_CODEC,
+            (packet, ctx) -> ctx.enqueueWork(() -> packet.handleOnServer(ctx.player()))
+        );
+        registrar.playToClient(
+            AutumniumIonocraftFlyingPacket.TYPE,
+            AutumniumIonocraftFlyingPacket.STREAM_CODEC
+        );
     }
 
-    public static ResourceLocation of(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier of(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }
