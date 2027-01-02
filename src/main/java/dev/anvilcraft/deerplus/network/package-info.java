@@ -1,6 +1,4 @@
-@net.minecraft.MethodsReturnNonnullByDefault
-@javax.annotation.ParametersAreNonnullByDefault
-@Network
+@NullMarked
 package dev.anvilcraft.deerplus.network;
 
-import dev.anvilcraft.lib.v2.network.register.Network;
+import org.jspecify.annotations.NullMarked;

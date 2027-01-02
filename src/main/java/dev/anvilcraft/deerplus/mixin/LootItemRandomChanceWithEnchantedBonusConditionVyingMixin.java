@@ -27,7 +27,7 @@ public abstract class LootItemRandomChanceWithEnchantedBonusConditionVyingMixin 
     @ModifyReturnValue(method = "test", at = @At("RETURN"))
     private boolean vyingBoostRareDrop(boolean original, LootContext context) {
         if (original) return true;
-        Entity attacker = context.getParamOrNull(LootContextParams.ATTACKING_ENTITY);
+        Entity attacker = context.getOptional(LootContextParams.ATTACKING_ENTITY);
         if (!(attacker instanceof LivingEntity living)) return original;
         ItemStack weapon = living.getMainHandItem();
         int vyingLevel = AffixHelper.getVyingLevel(weapon);

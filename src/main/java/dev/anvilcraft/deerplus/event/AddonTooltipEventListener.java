@@ -11,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -36,8 +37,6 @@ public class AddonTooltipEventListener {
         ItemStack stack = event.getItemStack();
         if (stack.isEmpty()) return;
 
-        // 词条：收集后插入到名称下方第一行（所有其他信息之前）
-        // 显示格式参考铁砧工艺：词条名 + 冒号 + 描述，等级通过翻译参数传入
         List<Component> affixLines = new ArrayList<>();
         if (AffixHelper.hasTranquil(stack)) {
             affixLines.add(Component.translatable(AFFIX_TRANQUIL).withColor(0x79422C));
@@ -65,32 +64,21 @@ public class AddonTooltipEventListener {
                     .withColor(0x965F3B)
             );
         }
-        // 词条插入到名称下方（index 1），记录插入位置，使描述紧跟词条下方
         int insertIndex = Math.min(1, event.getToolTip().size());
         if (!affixLines.isEmpty()) {
             event.getToolTip().addAll(insertIndex, affixLines);
             insertIndex += affixLines.size();
         }
 
-        // 描述：紧挨词条下方（无词条则在名称下方）
         String key = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
         if (!key.startsWith(AnvilCraftDeerPlus.MOD_ID)) return;
-        String descKey = stack.getDescriptionId() + ".desc";
-        // 按换行符拆成多行 Component：不依赖渲染层对 \n 的换行处理，
-        // 避免换行符被渲染成异常字符（tooltip 每行是独立组件，保证多行正确显示）
+        String descKey = stack.getItem().getDescriptionId() + ".desc";
         String desc = Component.translatable(descKey).getString();
         for (String line : desc.split("\n", -1)) {
             event.getToolTip().add(insertIndex++, Component.literal(line).withStyle(ChatFormatting.GRAY));
         }
     }
 
-    /**
-     * 最后整理 tooltip：把「永恒」词条和偏安物品被吸收的附魔放到名称下方。
-     *
-     * <p>AnvilCraft 的 propertyTooltip 会把词条插到附魔行之后（有附魔时被挤到最后），
-     * 此处用 {@link EventPriority#LOWEST} 在其之后修正为置顶，确保永恒已添加到列表中。
-     * 偏安物品被吸收的附魔需要显示在名称下方、词条之前，因此也在事件末尾插入。</p>
-     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void finalizeTooltip(ItemTooltipEvent event) {
         List<Component> tooltip = event.getToolTip();
@@ -110,6 +98,7 @@ public class AddonTooltipEventListener {
         stack.addToTooltip(
             AddonComponents.TRANQUIL_ENCHANTMENTS,
             event.getContext(),
+            TooltipDisplay.DEFAULT,
             line -> absorbed.add(line.copy().withColor(0x5D241F)),
             event.getFlags()
         );

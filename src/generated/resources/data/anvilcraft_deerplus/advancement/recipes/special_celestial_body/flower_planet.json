@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "anvilcraft_deerplus:special_celestial_body/flower_planet"
+        "recipes": "anvilcraft_deerplus:special_celestial_body/flower_planet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -4,7 +4,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.anvilcraft.deerplus.item.property.component.AffixHelper;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import org.spongepowered.asm.mixin.Final;
@@ -13,10 +12,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * 逐鹿词条：使物品在附魔台上附魔时无需达到等级要求。
- *
- * <p>经验扣除的免除由事件监听器在 {@code PlayerXpEvent.LevelChange} 中处理；
- * 这里只负责放行 {@code clickMenuButton} 的等级检查。</p>
+ * 逐鹿词条：使物品在附魔台上附魔时无需达到等级要求（保留青金石检查）。
  */
 @Mixin(EnchantmentMenu.class)
 public abstract class EnchantmentMenuMixin {
@@ -24,20 +20,17 @@ public abstract class EnchantmentMenuMixin {
     @Final
     private Container enchantSlots;
 
-    /**
-     * 把等级检查中读到的 {@link Abilities} 替换为 instabuild=true 的副本，
-     * 使「!instabuild」为 false，从而免除等级要求。
-     * 青金石检查走 {@code hasInfiniteMaterials()}（独立调用），不受影响。
-     */
     @WrapOperation(
         method = "clickMenuButton",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAbilities()Lnet/minecraft/world/entity/player/Abilities;")
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/player/Player;hasInfiniteMaterials()Z",
+            ordinal = 1
+        )
     )
-    private Abilities vyingBypassLevelCost(Player player, Operation<Abilities> original) {
+    private boolean vyingBypassLevelCost(Player player, Operation<Boolean> original) {
         if (AffixHelper.hasVying(this.enchantSlots.getItem(0))) {
-            Abilities creative = new Abilities();
-            creative.instabuild = true;
-            return creative;
+            return true;
         }
         return original.call(player);
     }

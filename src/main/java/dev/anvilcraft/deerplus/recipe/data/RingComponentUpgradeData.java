@@ -8,7 +8,6 @@ import dev.anvilcraft.lib.v2.recipe.predicate.IRecipePredicate;
 import dev.anvilcraft.lib.v2.recipe.predicate.item.HasItemIngredient;
 import dev.anvilcraft.lib.v2.recipe.util.InWorldRecipeContext;
 import dev.anvilcraft.lib.v2.recipe.util.InWorldRecipeData;
-import dev.dubhe.anvilcraft.init.item.ModItems;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -77,7 +76,7 @@ public final class RingComponentUpgradeData {
                     if (blade.isEmpty()) blade = consumedStack.copy();
                 } else if (consumedStack.is(Items.IRON_NUGGET)) {
                     iron += consumedStack.getCount();
-                } else if (consumedStack.is(ModItems.COPPER_NUGGET.get())) {
+                } else if (consumedStack.is(Items.COPPER_NUGGET)) {
                     copper += consumedStack.getCount();
                 } else if (consumedStack.is(Items.GOLD_NUGGET)) {
                     gold += consumedStack.getCount();

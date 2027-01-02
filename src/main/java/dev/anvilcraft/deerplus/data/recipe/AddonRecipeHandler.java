@@ -1,5 +1,6 @@
 package dev.anvilcraft.deerplus.data.recipe;
 
+import dev.anvilcraft.deerplus.AnvilCraftDeerPlus;
 import dev.anvilcraft.deerplus.init.AddonComponents;
 import dev.anvilcraft.deerplus.init.AddonItems;
 import dev.anvilcraft.deerplus.init.ModTags;
@@ -9,20 +10,23 @@ import dev.anvilcraft.deerplus.recipe.data.EnchantmentMaxMergeData;
 import dev.anvilcraft.deerplus.recipe.data.EternalMergeData;
 import dev.anvilcraft.deerplus.recipe.data.TranquilToEnchantmentsData;
 import dev.anvilcraft.deerplus.recipe.data.VyingMergeData;
-import dev.anvilcraft.lib.v2.registrum.providers.RegistrumRecipeProvider;
+import dev.anvilcraft.lib.v2.registrum.providers.generators.RegistrumRecipeProvider;
 import dev.dubhe.anvilcraft.api.recipe.data.NormalDataComponent;
 import dev.dubhe.anvilcraft.api.recipe.slot.RecipeInputSlot;
 import dev.dubhe.anvilcraft.block.entity.celestial.CelestialBodyMatcher;
 import dev.dubhe.anvilcraft.block.entity.celestial.LiquidCoverage;
-import dev.dubhe.anvilcraft.block.entity.celestial.SpecialCelestialBodyRecipe;
 import dev.dubhe.anvilcraft.init.item.ModItems;
+import dev.dubhe.anvilcraft.recipe.celestial.SpecialCelestialBodyRecipe;
 import dev.dubhe.anvilcraft.recipe.multiple.TwoToOneSmithingRecipe;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ColorRGBA;
+import net.minecraft.world.item.crafting.Recipe;
 
 import java.util.List;
 import java.util.Optional;
@@ -39,8 +43,8 @@ public class AddonRecipeHandler {
         // 结果保留七环刀原有词条并累加两个金属粒的词条
         TwoToOneSmithingRecipe.builder()
             .material(AddonItems.AUTUMNIUM_RING_BLADE_7.get())
-            .input(ModTags.IS_BROADSWORD_RING_COMPONENT)
-            .input(ModTags.IS_BROADSWORD_RING_COMPONENT)
+            .input(provider.getItems(), ModTags.IS_BROADSWORD_RING_COMPONENT)
+            .input(provider.getItems(), ModTags.IS_BROADSWORD_RING_COMPONENT)
             .resultMerge(
                 AddonItems.AUTUMNIUM_RING_BLADE_9.get(),
                 NormalDataComponent.of(RecipeInputSlot.MATERIAL, AddonComponents.BLADE_AFFIXES),
@@ -65,7 +69,7 @@ public class AddonRecipeHandler {
                 EnchantmentMaxMergeData.of(),
                 VyingMergeData.of()
             )
-            .save(provider, "ringed_autumnium_broadsword_9_merge");
+            .save(provider, AnvilCraftDeerPlus.of("two_to_one_smithing/ringed_autumnium_broadsword_9_merge"));
 
         // 锻星砧特殊天体（隐藏天体）：砧子参数 + 种子物品匹配则发现
         initSpecialCelestialBodies(provider);
@@ -173,8 +177,8 @@ public class AddonRecipeHandler {
             40, 13, 20, 15,
             true, Optional.of(LiquidCoverage.MEDIUM),
             2, 1, 23.5f,
-            List.of(ResourceLocation.parse("anvilcraft_deerplus:autumnium_alloy_block"), mc("budding_amethyst"),
-                ResourceLocation.parse("anvilcraft:ancient_sea_reef"), mc("conduit")),
+            List.of(Identifier.parse("anvilcraft_deerplus:autumnium_alloy_block"), mc("budding_amethyst"),
+                Identifier.parse("anvilcraft:ancient_sea_reef"), mc("conduit")),
             List.of(item("minecraft:quartz", 25), item("minecraft:amethyst_shard", 25), item("minecraft:clay_ball", 20),
                 item("anvilcraft:lime_powder", 10), item("anvilcraft:ancient_sea_reef", 5), item("anvilcraft:quartz_sand", 5),
                 item("anvilcraft:geode", 3), item("minecraft:flint", 2), item("minecraft:pointed_dripstone", 2),
@@ -217,7 +221,7 @@ public class AddonRecipeHandler {
         int magneticFieldStrength,
         int rotationSpeed,
         float axialTilt,
-        List<ResourceLocation> seedItems,
+        List<Identifier> seedItems,
         List<SpecialCelestialBodyRecipe.WeightedEntry> minerals,
         List<SpecialCelestialBodyRecipe.WeightedEntry> fluids,
         List<SpecialCelestialBodyRecipe.WeightedEntry> biologicalItems,
@@ -258,16 +262,17 @@ public class AddonRecipeHandler {
 
     /// 保存特殊天体配方，配方 id = anvilcraft_deerplus:special_celestial_body/{name}
     private static void saveSpecialCelestialBody(RegistrumRecipeProvider provider, String name, SpecialCelestialBodyRecipe recipe) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("anvilcraft_deerplus", "special_celestial_body/" + name);
+        Identifier id = Identifier.fromNamespaceAndPath("anvilcraft_deerplus", "special_celestial_body/" + name);
+        ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, id);
         Advancement.Builder advancement = provider.advancement()
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
-            .rewards(AdvancementRewards.Builder.recipe(id))
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(provider.lookup(Registries.RECIPE).getOrThrow(key)))
+            .rewards(AdvancementRewards.Builder.recipe(key))
             .requirements(AdvancementRequirements.Strategy.OR);
-        provider.accept(id, recipe, advancement.build(id.withPrefix("recipes/")));
+        provider.accept(key, recipe, advancement.build(id.withPrefix("recipes/")));
     }
 
-    private static ResourceLocation mc(String path) {
-        return ResourceLocation.withDefaultNamespace(path);
+    private static Identifier mc(String path) {
+        return Identifier.withDefaultNamespace(path);
     }
 
     private static SpecialCelestialBodyRecipe.WeightedEntry item(String id, int weight) {
