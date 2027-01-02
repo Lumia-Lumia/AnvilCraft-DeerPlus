@@ -26,6 +26,8 @@ public class AddonLangHandler {
             "A composite material filled with autumn magic");
         provider.add("block.anvilcraft_deerplus.autumnium_alloy_block.desc",
             "A large block filled with autumn magic");
+        provider.add("item.anvilcraft_deerplus.autumnium_alloy_block.desc",
+            "A large block filled with autumn magic");
 
         provider.add("item.anvilcraft_deerplus.autumnium_resonator.desc",
             "Compatible with all tool types. Hold right-click to resonate-mine most blocks. Cannot switch tool types");

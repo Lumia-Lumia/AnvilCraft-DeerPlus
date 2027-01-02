@@ -3,6 +3,7 @@ package dev.anvilcraft.deerplus.client;
 import dev.anvilcraft.deerplus.AnvilCraftDeerPlus;
 import dev.anvilcraft.deerplus.client.model.AutumniumIonocraftModel;
 import dev.anvilcraft.deerplus.init.AddonItems;
+import dev.anvilcraft.deerplus.network.AutumniumIonocraftFlyingPacket;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.Identifier;
@@ -14,6 +15,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import org.jspecify.annotations.Nullable;
 
 @Mod(value = AnvilCraftDeerPlus.MOD_ID, dist = Dist.CLIENT)
@@ -29,6 +31,14 @@ public class AnvilCraftDeerPlusClient {
         modBus.addListener(this::registerClientExtensions);
         modBus.addListener(this::registerIonocraftLayer);
         modBus.addListener(this::bakeIonocraftModel);
+        modBus.addListener(this::registerClientPayloadHandlers);
+    }
+
+    private void registerClientPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
+        event.register(
+            AutumniumIonocraftFlyingPacket.TYPE,
+            (packet, ctx) -> ctx.enqueueWork(() -> packet.handleOnClient(ctx.player()))
+        );
     }
 
     private void registerClientExtensions(RegisterClientExtensionsEvent event) {
